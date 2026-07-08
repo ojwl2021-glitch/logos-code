@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logos Nexus</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg-color: #f1f9f3; --card-bg: #ffffff; --text-color: #1e3525; --accent-color: #3cae60; --accent-hover: #2d8a4a; --border-color: #cee7d5; }
+        body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 15px; display: flex; justify-content: center; align-items: center; min-height: 98vh; }
+        .container { width: 100%; max-width: 650px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 24px; padding: 35px 25px; box-shadow: 0 20px 40px rgba(30, 53, 37, 0.06); box-sizing: border-box; position: relative; }
+        .hidden { display: none !important; }
+        h1, h2, h3, h4 { color: #112216; text-align: center; font-weight: 800; margin-top: 0; }
+        p { line-height: 1.6; font-size: 15px; }
+        .btn { background-color: var(--accent-color); color: #ffffff; border: none; padding: 15px 25px; font-size: 16px; border-radius: 14px; cursor: pointer; display: block; margin: 20px auto 0; transition: all 0.2s; font-weight: 700; width: 100%; max-width: 340px; box-shadow: 0 4px 12px rgba(60, 174, 96, 0.2); text-align: center; box-sizing: border-box; }
+        .btn:hover { background-color: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(60, 174, 96, 0.3); }
+        .input-group { margin-bottom: 18px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #355e42; font-weight: 700; }
+        .text-input { width: 100%; padding: 14px; background-color: #fafdfa; border: 1.5px solid var(--border-color); border-radius: 12px; color: var(--text-color); box-sizing: border-box; font-size: 15px; transition: all 0.2s; }
+        .text-input:focus { border-color: var(--accent-color); background-color: #ffffff; outline: none; box-shadow: 0 0 0 3px rgba(60, 174, 96, 0.1); }
+        select.text-input { appearance: none; cursor: pointer; }
+        .main-tabs { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 25px; background: #eef5f0; padding: 5px; border-radius: 14px; }
+        .tab-btn { flex: 1; padding: 10px 5px; border: none; background: transparent; border-radius: 10px; font-weight: 700; cursor: pointer; color: #53775d; font-size: 14px; transition: all 0.15s; }
+        .tab-btn.active { background: var(--card-bg); color: var(--accent-color); box-shadow: 0 4px 10px rgba(0,0,0,0.04); }
+        .search-wrapper { display: flex; gap: 8px; margin-bottom: 20px; }
+        .search-input { flex: 1; padding: 12px; border: 1.5px solid var(--border-color); border-radius: 12px; color: var(--text-color); font-size: 14px; }
+        .search-btn { background: #355e42; color: white; border: none; padding: 0 20px; border-radius: 12px; cursor: pointer; font-weight: 700; }
+        .creation-box { background: #fafdfa; border: 2px dashed var(--accent-color); border-radius: 16px; padding: 20px; margin-top: 15px; }
+        .progress-bar { text-align: right; font-size: 14px; color: #53775d; margin-bottom: 20px; font-weight: 700; }
+        .question-text { font-size: 19px; font-weight: 700; margin-bottom: 35px; min-height: 60px; text-align: center; word-break: keep-all; color: #112216; line-height: 1.5; }
+        .score-buttons { display: flex; justify-content: space-between; gap: 8px; }
+        .score-btn { flex: 1; background-color: #ffffff; border: 1.5px solid var(--border-color); color: var(--text-color); padding: 16px 4px; border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 700; word-break: keep-all; transition: all 0.15s; line-height: 1.4; }
+        .score-btn:hover { background-color: var(--accent-color); color: white; border-color: var(--accent-color); }
+        .philosopher-title { font-size: 28px; color: #e67e22; margin-top: 10px; text-align: center; font-weight: 900; word-break: keep-all;}
+        .quote-box { background-color: #fafdfa; border-radius: 14px; border-left: 5px solid var(--accent-color); padding: 20px; font-style: italic; margin: 25px 0; color: #2d4c35; font-weight: 700; font-size: 16px; line-height: 1.6; }
+        .forest-split-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .forest-card { background-color: #ffffff; border: 1.5px solid var(--border-color); border-radius: 18px; padding: 22px 10px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .forest-card:hover { transform: translateY(-3px); border-color: var(--accent-color); box-shadow: 0 8px 20px rgba(0,0,0,0.03); }
+        .forest-card-icon { font-size: 44px; margin-bottom: 8px; }
+        .forest-card-title { font-size: 16px; font-weight: 800; color: #27ae60; margin-bottom: 4px; }
+        .forest-card-count { font-size: 13px; color: #53775d; font-weight: 700; }
+        .specific-forest-area { position: relative; width: 100%; height: 450px; border: 2px solid var(--border-color); border-radius: 20px; overflow: hidden; margin-top: 15px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.05); }
+        .tree-node-absolute { position: absolute; transform: translate(-50%, -100%); text-align: center; cursor: pointer; transition: transform 0.2s; z-index: 10; }
+        .tree-node-absolute:hover { transform: translate(-50%, -100%) scale(1.15); z-index: 20; }
+        .tree-icon { font-size: 40px; display: block; filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.15)); pointer-events: none; }
+        .tree-name { font-size: 11px; font-weight: 800; color: #ffffff; background: #2f5238; padding: 3px 8px; border-radius: 10px; white-space: nowrap; margin-top: -2px; border: 1.5px solid #ffffff; pointer-events: none; }
+        .planting-mode { border: 3px dashed #e67e22 !important; cursor: crosshair !important; }
+        .planting-mode .tree-node-absolute { pointer-events: none !important; }
+        .instruction-box { background-color: #e67e22; color: white; padding: 13px; text-align: center; border-radius: 12px; font-weight: 700; font-size: 15px; margin-bottom: 15px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(17, 34, 22, 0.5); display: flex; justify-content: center; align-items: center; z-index: 999; backdrop-filter: blur(3px); }
+        .sticky-note { position: relative; background-color: #fffde6; color: #3a321a; padding: 25px; border-radius: 16px; width: 88%; max-width: 400px; font-size: 15px; border: 1px solid #e6db9c; box-shadow: 0 15px 35px rgba(0,0,0,0.15); line-height: 1.6; }
+        .note-header { font-weight: 800; margin-bottom: 12px; font-size: 17px; color: #8e741a; border-bottom: 1.5px dashed #e6db9c; padding-bottom: 8px; }
+        .modal-close-btn { background: #e6db9c; color: #3a321a; border: none; padding: 10px 22px; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 700; display: block; margin: 20px auto 0; }
+        .delete-btn { position: absolute; top: 15px; right: 15px; background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 700; }
+        .admin-trigger { background: none; border: none; color: #8cb496; font-size: 13px; cursor: pointer; margin-top: 20px; text-decoration: underline; float: right; font-weight: 700;}
+        .dimension-list-container { margin: 10px 0; max-height: 250px; overflow-y: auto; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 8px; background: #fdfdfd; }
+        .dimension-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f0f7f2; cursor: pointer; border-radius: 10px; transition: background 0.15s; }
+        .dimension-item:hover { background-color: #f0f7f2; }
+        .dimension-item:last-child { border-bottom: none; }
+        .dim-badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 700; margin-left: 4px;}
+        .badge-public { background: #e8f8f0; color: #2e7d32; }
+        .badge-private { background: #f2f2f2; color: #555555; }
+        .badge-count { background: #e3f2fd; color: #1565c0; }
+        .toggle-status-btn { background: #355e42; color: white; border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+        .consent-wrapper { margin-top: 25px; padding: 20px; background: #ffffff; border-radius: 14px; border: 1.5px solid var(--border-color); }
+        .consent-scroll-area { max-height: 180px; overflow-y: auto; font-size: 12px; color: #444; background: #fafdfa; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; line-height: 1.6; }
+        .consent-scroll-area h5 { margin: 15px 0 8px 0; color: #2d4c35; font-size: 13px; }
+        .consent-scroll-area h5:first-child { margin-top: 0; }
+        .consent-radio-group { margin-bottom: 12px; padding-left: 10px; }
+        .consent-radio-group label { margin-right: 15px; cursor: pointer; font-weight: bold; }
+        
+        /* 심층 분석 보고서 CSS */
+        .a4-container { width: 100%; background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; margin-top: 20px; color: #333; box-sizing: border-box; text-align: left; }
+        .report-header { border-bottom: 4px solid var(--accent-color); padding-bottom: 15px; margin-bottom: 25px; }
+        .report-header h2 { text-align: left; margin: 0; color: #1e3525; font-size: 26px; font-weight: 900; }
+        .report-section { margin-bottom: 25px; padding: 25px 20px; background: #fafdfa; border-radius: 12px; border: 1px solid var(--border-color); page-break-inside: avoid; }
+        .report-section h3 { font-size: 18px; color: #27ae60; border-bottom: 2px dashed #cee7d5; padding-bottom: 10px; margin-top: 0; text-align: left;}
+        .report-text { font-size: 14.5px; line-height: 1.8; color: #2c3e50; word-break: keep-all; font-weight: 500; margin-bottom: 15px; text-align: justify; }
+        .report-highlight { color: #e67e22; font-weight: 700; }
+        .print-btn-wrap { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        .chart-container { width: 100%; max-width: 400px; margin: 0 auto 20px auto; }
+        @media print {
+            body { background: white; margin: 0; padding: 0; display: block; min-height: auto; }
+            .container { border: none; box-shadow: none; padding: 0; max-width: 100%; width: 100%; margin: 0; }
+            .a4-container { border: none; border-radius: 0; padding: 10mm; width: 100%; box-shadow: none; }
+            body > *:not(.container) { display: none !important; }
+            .container > *:not(#screen-report-a4) { display: none !important; }
+            .print-btn-wrap { display: none !important; }
+        }
+        
+        /* 관리자 대시보드 CSS */
+        .admin-dashboard { background-color: #fafdfa; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 20px; }
+        .admin-dashboard h3 { color: #27ae60; border-bottom: 1.5px solid var(--border-color); padding-bottom: 8px; margin-top: 0; }
+        .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; justify-content: center; }
+        .admin-tab-btn { background: #eef5f0; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #53775d; cursor: pointer; flex: 1; min-width: 90px; text-align: center; }
+        .admin-tab-btn.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+        .admin-tab-content { display: none; }
+        .admin-tab-content.active { display: block; }
+        .stat-section h4 { color: var(--text-color); margin: 10px 0 15px 0; font-size: 15px; font-weight: 700; text-align: left; border-left: 4px solid var(--accent-color); padding-left: 8px; }
+        .bar-wrap { display: flex; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700;}
+        .bar-label { width: 130px; color: #355e42; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .bar-bg { flex: 1; background-color: #ffffff; height: 14px; border-radius: 8px; margin: 0 10px; border: 1px solid var(--border-color); position: relative; }
+        .bar-fill { height: 100%; background-color: #e67e22; border-radius: 8px; }
+        .bar-pct { width: 45px; text-align: right; }
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .summary-box { background: #fff; border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; text-align: center; }
+        .summary-box-title { font-size: 12px; color: #53775d; font-weight: 700; margin-bottom: 8px; }
+        .summary-box-value { font-size: 22px; color: #e67e22; font-weight: 900; }
+        .admin-menu-container { background: #fff; border: 1.5px solid var(--border-color); border-radius: 20px; padding: 30px; text-align: center; }
+        .admin-action-btn { display: block; width: 100%; background: #eef5f0; color: #1e3525; border: 2px solid var(--accent-color); padding: 20px; margin-bottom: 15px; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+        .admin-action-btn:hover { background: var(--accent-color); color: #fff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(60, 174, 96, 0.2); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="screen-dimension-select">
+        <h1>Logos Nexus</h1>
+        <p style="text-align: center; color: #53775d; font-weight: 700;">LOGOS UNIVERSE</p>
+        <div class="main-tabs">
+            <button class="tab-btn active" id="tab-all" onclick="switchCategory('all')">통합</button>
+            <button class="tab-btn" id="tab-high" onclick="switchCategory('high')">고등학교</button>
+            <button class="tab-btn" id="tab-univ" onclick="switchCategory('univ')">대학교</button>
+            <button class="tab-btn" id="tab-group" onclick="switchCategory('group')">기타...</button>
+        </div>
+        <div id="tab-content-area"></div>
+        <button class="admin-trigger" id="admin-login-btn" onclick="adminLogin()">관리자 메뉴 진입</button>
+        <div style="clear: both;"></div>
+    </div>
+
+    <div id="screen-start" class="hidden">
+        <h1 id="selected-dim-title" style="color: #27ae60; font-size: 22px;">로고스의 숲</h1>
+        <p style="text-align: center; color: #53775d; font-weight: 700; margin-bottom: 25px;">나의 철학적 성향 알아보기</p>
+        <div class="input-group">
+            <label for="user-age"> 나이(연령)를 입력해 주십시오 <span style="color:#e74c3c;">*필수</span></label>
+            <input type="number" id="user-age" class="text-input" placeholder="예: 18" min="1" max="120">
+        </div>
+        <div class="input-group">
+            <label for="user-nickname"> 나무에 남길 별명을 입력해 주십시오 <span style="color:#e74c3c;">*필수</span></label>
+            <input type="text" id="user-nickname" class="text-input" placeholder="예: 코딩하는 니체">
+        </div>
+        <div style="margin-top: 25px; padding: 18px; background: #fffdf0; border-radius: 14px; border: 1px solid #e6db9c;">
+            <h4 style="margin: 0 0 6px 0; color: #7f6a22; text-align: left; font-size: 14px;">이벤트 경품 수령 정보 (선택)</h4>
+            <p style="margin: 0 0 12px 0; font-size: 12px; color: #8e7d43; line-height: 1.4;">경품 추첨을 위해 필요한 정보입니다. 관리자만 열람할 수 있습니다.</p>
+            <div class="input-group"><input type="text" id="user-realname" class="text-input" style="border-color:#e6db9c;" placeholder="본명 (예: 홍길동)"></div>
+            <div class="input-group"><input type="text" id="user-belong" class="text-input" style="border-color:#e6db9c;" placeholder="소속 학교 또는 단체 (예: 동탄국제고)"></div>
+            <div class="input-group"><input type="text" id="user-student-id" class="text-input" style="border-color:#e6db9c;" placeholder="학번/사번 (예: 10613)"></div>
+            <div class="input-group"><input type="text" id="user-phone" class="text-input" style="border-color:#e6db9c;" placeholder="전화번호 (예: 010-9999-8888)"></div>
+        </div>
+        <div class="consent-wrapper">
+            <h4 style="margin: 0 0 10px 0; color: #2d4c35; text-align: left; font-size: 14px;">개인정보 수집·이용·제공 동의 <span style="color:#e74c3c;">*필수</span></h4>
+            <div class="consent-scroll-area">
+                본인은 관련 법규에 의거 다음과 같이 개인정보를 수집·이용·제공하는 것에 동의합니다.<br>
+                <h5>1. 수집·이용에 관한 사항</h5>
+                ■ 귀하의 개인정보를 수집·이용하는 것에 대한 동의 여부<br>
+                <div class="consent-radio-group"><label><input type="radio" name="collect_agree" value="yes" class="agree-radio"> 동의함</label> <label><input type="radio" name="collect_agree" value="no"> 동의하지 않음</label></div>
+                ■ 귀하의 고유식별정보를 수집·이용하는 것에 대한 동의 여부<br>
+                <div class="consent-radio-group"><label><input type="radio" name="unique_collect_agree" value="yes" class="agree-radio"> 동의함</label> <label><input type="radio" name="unique_collect_agree" value="no"> 동의하지 않음</label></div>
+                ■ 귀하의 민감정보를 수집·이용하는 것에 대한 동의 여부<br>
+                <div class="consent-radio-group"><label><input type="radio" name="sensitive_collect_agree" value="yes" class="agree-radio"> 동의함</label> <label><input type="radio" name="sensitive_collect_agree" value="no"> 동의하지 않음</label></div>
+                <h5>2. 제공에 관한 사항</h5>
+                ■ 귀하의 개인정보를 제공하는 것에 대한 동의 여부<br>
+                <div class="consent-radio-group"><label><input type="radio" name="provide_agree" value="yes" class="agree-radio"> 동의함</label> <label><input type="radio" name="provide_agree" value="no"> 동의하지 않음</label></div>
+                ■ 귀하의 고유식별정보를 제공하는 것에 대한 동의 여부<br>
+                <div class="consent-radio-group"><label><input type="radio" name="unique_provide_agree" value="yes" class="agree-radio"> 동의함</label> <label><input type="radio" name="unique_provide_agree" value="no"> 동의하지 않음</label></div>
+            </div>
+            <label style="font-size: 14px; font-weight: bold; color: #1e3525; cursor: pointer; display: block; text-align: center; background: #eef5f0; padding: 12px; border-radius: 10px; border: 1.5px solid var(--accent-color);">
+                <input type="checkbox" id="checkAllConsent" style="transform: scale(1.2); margin-right: 8px;"> 위의 모든 개인정보 수집·이용 및 제공에 전체 동의합니다.
+            </label>
+        </div>
+        <button class="btn" onclick="startQuiz()"> 테스트 시작하기</button>
+        <button class="btn" style="background-color: #ffffff; border: 1.5px solid var(--border-color); color: #355e42; margin-top: 12px;" onclick="showForestOnly()">바로 숲 구경하기 🌳</button>
+        <button class="btn" style="background-color: #ffffff; border: 1.5px solid var(--border-color); color: #888; margin-top: 10px;" onclick="backToDimensionSelect()">처음 화면으로</button>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+        <div class="progress-bar" id="quiz-progress">1 / 24</div>
+        <div class="question-text" id="quiz-question">질문 로딩 중...</div>
+        <div class="score-buttons">
+            <button class="score-btn" onclick="submitAnswer(1)">전혀<br>아니다</button>
+            <button class="score-btn" onclick="submitAnswer(2)">아니다</button>
+            <button class="score-btn" onclick="submitAnswer(3)">보통</button>
+            <button class="score-btn" onclick="submitAnswer(4)">그렇다</button>
+            <button class="score-btn" onclick="submitAnswer(5)">매우<br>그렇다</button>
+        </div>
+    </div>
+
+    <div id="screen-result-1" class="hidden">
+        <h3 style="color: #53775d; font-size: 16px;">본인과 가장 유사한 철학자는?</h3>
+        <div class="philosopher-title" id="res-philosopher-name">철학자 이름</div>
+        <p style="font-weight: 700; text-align: center; color: var(--accent-color); font-size: 16px; margin-top: 5px;" id="res-tree-group">소속 나무</p>
+        <div style="margin-top: 25px; background: #fafdfa; padding: 20px; border-radius: 16px; border: 1.5px solid var(--border-color);">
+            <h4 style="color: #e67e22; margin-top: 0; text-align: left;"> 해당 철학자의 관점으로 본 AI 시대:</h4>
+            <p id="res-ai-view" style="margin-bottom: 0; font-size: 15px;">AI 시대 분석 내용</p>
+        </div>
+        <button class="btn" onclick="goToScreen2()">나만의 새로운 질서 작성하기</button>
+    </div>
+
+    <div id="screen-result-2" class="hidden">
+        <h3 id="res-quote-title" style="font-size: 16px; color: #53775d;">철학자의 명언</h3>
+        <div class="quote-box" id="res-quote-text">"명언"</div>
+        <h3 style="margin-top: 35px; color: #112216; font-size: 18px;">나만의 새로운 질서 만들기 </h3>
+        <div class="input-group"><input type="text" id="pledge-1" class="text-input" placeholder="01. 비판 없이 AI 답변을 복사하지 않겠습니다. (필수)"></div>
+        <div class="input-group"><input type="text" id="pledge-2" class="text-input" placeholder="02. 하루 30분 스마트폰을 끄고 사유하겠습니다. (선택)"></div>
+        <div class="input-group"><input type="text" id="pledge-3" class="text-input" placeholder="03. (선택)"></div>
+        <button class="btn" style="background-color: #e67e22; box-shadow: 0 4px 12px rgba(230,126,34,0.2);" onclick="generateAndShowReport()">심층 분석 보고서 발급받기 📄</button>
+    </div>
+
+    <div id="screen-report-a4" class="hidden">
+        <div class="print-btn-wrap">
+            <button class="btn" style="background-color: #3498db; margin: 0; width: 48%; box-shadow: none;" onclick="window.print()">🖨️ PDF 저장 / 인쇄</button>
+            <button class="btn" style="background-color: #27ae60; margin: 0; width: 48%; box-shadow: none;" onclick="submitToTreeFromReport()">숲에 나무 심기 🌳</button>
+        </div>
+        <div class="a4-container" id="printable-area">
+            <div class="report-header">
+                <h2>Logos Nexus 철학 성향 심층 분석 보고서</h2>
+                <p style="text-align: right; margin: 8px 0 0 0; font-size: 13px; color: #666; font-weight: bold;">
+                    발급일: <span id="report-date"></span> | 성명(별명): <span id="report-name" style="color: #27ae60;"></span>
+                </p>
+            </div>
+            <h3 style="text-align: center; font-size: 20px; color: #1e3525; margin: 35px 0 20px 0; line-height: 1.5;">
+                귀하의 내면과 가장 깊이 맞닿은 사상가<br>
+                <span style="color: #e67e22; font-size: 28px; display: inline-block; margin-top: 10px;" id="report-philo-name">철학자</span>
+            </h3>
+            <div class="chart-container"><canvas id="radarChart"></canvas></div>
+            <div class="report-section">
+                <h3>1. 성향 싱크로율 분석: 당신은 왜 이 사상가와 닮았는가?</h3>
+                <p class="report-text" id="report-match-reason"></p>
+            </div>
+            <div class="report-section" id="report-philo-bio-section">
+                <h3>2. 사상가 심층 프로필 및 핵심 철학</h3>
+                <div id="report-philo-desc"></div>
+            </div>
+            <div class="report-section" id="report-philo-ai-section">
+                <h3>3. 사상가의 관점으로 본 AI 시대의 통찰</h3>
+                <div id="report-philo-ai-view"></div>
+            </div>
+            <div class="report-section" style="background: #fff9f5; border-color: #f7e0cc;">
+                <h3 style="color: #e67e22; border-bottom-color: #f7e0cc;">4. 내가 세우는 AI 시대의 새로운 질서</h3>
+                <p style="font-size: 13px; color: #777; margin: 0 0 10px 0; font-weight: bold;">※ 본인이 직접 사유하여 선언한 실천 수칙이다.</p>
+                <ul class="report-text" id="report-user-pledges" style="margin: 0; padding-left: 20px; font-weight: 700; color: #3a321a; line-height: 2;"></ul>
+            </div>
+            <p style="text-align: center; font-size: 12px; color: #999; margin-top: 50px; font-weight: bold;">- LOGOS UNIVERSE : AI 시대를 주도하는 사유의 힘 -</p>
+        </div>
+    </div>
+
+    <div id="screen-forest" class="hidden">
+        <h2 id="current-forest-master-title" style="font-size: 20px;">로고스의 숲</h2>
+        <div class="forest-split-grid">
+            <div class="forest-card" onclick="openSpecificForest('실존과 인식의 나무')">
+                <div class="forest-card-icon">🌳</div><div class="forest-card-title">실존과 인식의 숲</div><div class="forest-card-count" id="summary-count-1">0 그루</div>
+            </div>
+            <div class="forest-card" onclick="openSpecificForest('기술 사회 비판의 나무')">
+                <div class="forest-card-icon">🌳</div><div class="forest-card-title">기술 사회 비판의 숲</div><div class="forest-card-count" id="summary-count-2">0 그루</div>
+            </div>
+            <div class="forest-card" onclick="openSpecificForest('포스트휴먼의 나무')">
+                <div class="forest-card-icon">🌳</div><div class="forest-card-title">포스트휴먼의 숲</div><div class="forest-card-count" id="summary-count-3">0 그루</div>
+            </div>
+            <div class="forest-card" onclick="openSpecificForest('동양 사상의 나무')">
+                <div class="forest-card-icon">🌳</div><div class="forest-card-title">동양 사상의 숲</div><div class="forest-card-count" id="summary-count-4">0 그루</div>
+            </div>
+        </div>
+        <button class="btn" style="background-color: #ffffff; border: 1.5px solid var(--border-color); color: #53775d;" onclick="backToDimensionSelect()">처음으로 돌아가기</button>
+        <button class="admin-trigger" id="forest-admin-trigger" onclick="adminLogin()" style="display: none;">⚙️ 관리자 메뉴</button>
+        <div style="clear: both;"></div>
+    </div>
+
+    <div id="screen-specific-forest" class="hidden">
+        <h2 id="specific-forest-title" style="color: var(--accent-color); font-size: 24px;">숲</h2>
+        <div id="planting-instruction" class="instruction-box hidden">빈 공간을 클릭하여 나무를 심어 주십시오.</div>
+        <div class="specific-forest-area" id="specific-tree-container" onclick="handleForestClick(event)"></div>
+        <button class="btn" style="background-color: #ffffff; border: 1.5px solid var(--border-color); color: #53775d; margin-top: 25px;" onclick="backToForests()">⬅ 전체 숲으로 돌아가기</button>
+    </div>
+    
+    <div id="screen-admin-menu" class="hidden">
+        <div class="admin-menu-container">
+            <h2 style="color: #27ae60; margin-bottom: 10px;">관리자 전용 메뉴</h2>
+            <p style="color: #53775d; font-size: 14px; margin-bottom: 30px;">원하시는 관리 작업을 선택해 주십시오.</p>
+            <button class="admin-action-btn" onclick="enterAdminForestMode()">🌿 숲 순회 및 관리 모드<br><span style="font-size: 12px; font-weight: normal; color: #555;">(각 서버의 숲에 들어가 나무를 열람하고 삭제)</span></button>
+            <button class="admin-action-btn" style="border-color: #3498db; color: #2980b9;" onclick="openAdminDashboard()">📊 통계 대시보드<br><span style="font-size: 12px; font-weight: normal; color: #555;">(전체 데이터 분석, 질서 확인, 명단 조회)</span></button>
+            <button class="btn" style="background-color: #ffffff; border: 1px solid var(--border-color); color: #888; font-size: 14px; margin-top: 20px;" onclick="backToDimensionSelect()">로그아웃 및 처음 화면으로</button>
+        </div>
+    </div>
+
+    <div id="screen-admin-dashboard" class="hidden">
+        <div class="admin-dashboard">
+            <h3 style="text-align: center;">통계 분석 대시보드</h3>
+            <div class="input-group" style="max-width:320px; margin:20px auto;">
+                <label>데이터 필터링 (서버별) :</label>
+                <select id="admin-stat-filter" class="text-input" onchange="renderAdminDashboard()"></select>
+            </div>
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="switchAdminTab('tab-summary', event)">요약 통계</button>
+                <button class="admin-tab-btn" onclick="switchAdminTab('tab-raw', event)">수집 데이터</button>
+            </div>
+            <div id="admin-tab-summary" class="admin-tab-content active">
+                <div class="summary-grid">
+                    <div class="summary-box"><div class="summary-box-title">총 참여자 수</div><div class="summary-box-value" id="admin-total">0</div></div>
+                    <div class="summary-box"><div class="summary-box-title">평균 연령</div><div class="summary-box-value" id="admin-avg-age">0세</div></div>
+                    <div class="summary-box"><div class="summary-box-title">가장 매칭이 많은 숲</div><div class="summary-box-value" id="admin-top-tree" style="font-size: 14px;">-</div></div>
+                    <div class="summary-box"><div class="summary-box-title">1위 철학자</div><div class="summary-box-value" id="admin-top-philo" style="font-size: 14px;">-</div></div>
+                </div>
+                <div class="stat-section">
+                    <h4>숲 테마별 전체 분포 현황</h4>
+                    <div id="tree-stats-container"></div>
+                </div>
+                <div class="stat-section" style="margin-top: 30px;">
+                    <h4>사상가별 작성된 새로운 질서 (다짐)</h4>
+                    <div id="philo-pledges-container" style="background:#fff; border:1px solid var(--border-color); border-radius:12px; padding:15px; max-height:400px; overflow-y:auto;"></div>
+                </div>
+            </div>
+            <div id="admin-tab-raw" class="admin-tab-content">
+                <div class="stat-section">
+                    <h4>전체 세부 데이터 목록</h4>
+                    <div id="admin-raw-data-container" style="max-height: 350px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; font-size: 12px; background: #fff;"></div>
+                </div>
+                <button class="btn" style="background-color: #1e3525; margin-top: 20px;" onclick="exportDataToCSV()">📥 엑셀(CSV) 다운로드</button>
+            </div>
+        </div>
+        <button class="btn" style="background-color: #ffffff; border: 1px solid var(--border-color); color: #53775d; margin-top: 20px;" onclick="showAdminMenu()">⬅ 메뉴로 돌아가기</button>
+    </div>
+</div>
+
+<div id="note-modal-layout" class="modal-overlay hidden" onclick="closeNoteModal(event)">
+    <div class="sticky-note" id="modal-note-content" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+    document.getElementById('checkAllConsent').addEventListener('change', function(e) {
+        document.querySelectorAll('.agree-radio').forEach(r => r.checked = e.target.checked);
+    });
+
+    const firebaseConfig = { apiKey: "AIzaSyDoK0PzFMiHrLh-YciDOoKCaojiwVd-2LU", authDomain: "job-work-1903b.firebaseapp.com", projectId: "job-work-1903b", storageBucket: "job-work-1903b.firebasestorage.app", messagingSenderId: "841919276238", appId: "1:841919276238:web:36a66b879730db66431c9f", measurementId: "G-S4MFMC61N5" };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    db.collection("logos_dimensions").limit(1).get()
+    .then(() => { console.log("데이터베이스 정상 접속 확인됨"); })
+    .catch((error) => { alert("[서버 연결 오류]\n데이터베이스와 연결할 수 없습니다. 관리자에게 문의하거나 잠시 후 새로고침 하십시오.\n" + error.message); });
+
+    const raw_db = {
+        "르네 데카르트": { tree: "실존과 인식의 나무", quote: "나는 생각한다, 고로 존재한다.", view: "의심하고 회의하는 주체로 남으세요.", q: ["챗GPT가 완벽한 답을 줘도, 한 번 더 팩트체크를 해본다.", "AI가 써준 글을 보면 이질감을 느낀다.", "인터넷 정보보다 내가 직접 확인한 현실이 편하다.", "검색창에 답을 치기 전에 먼저 고민하는 시간이 즐겁다.", "빠르게 정답을 찾는 것보다 나만의 결론을 내리는 과정이 좋다.", "유튜브에서 통계를 보여주면 일단 의심부터 한다.", "아무리 맞는 말도 완벽히 이해하기 전엔 함부로 믿지 않는다.", "의심하는 능력은 기계가 가질 수 없는 인간만의 무기다.", "AI에게 인간과 같은 권리를 주자는 건 말도 안 된다.", "가끔 틀리더라도 스스로 생각하는 인간이 더 멋지다."] },
+        "임마누엘 칸트": { tree: "실존과 인식의 나무", quote: "자율성이 없는 행동은 도덕이 아니다.", view: "도덕적 판단권까지 외주 주지 마세요.", q: ["AI를 활용해 과제를 했더라도, 책임은 전적으로 나에게 있다.", "꼼수보다 정직하게 행동하는 게 마음이 편하다.", "AI 기술 발전에 윤리적 문제가 생길까 걱정된다.", "프로그램이 아무리 똑똑해져도 '양심'을 가질 수는 없다.", "남에게 피해를 주지 않기 위해 꼭 지키는 나만의 선이 있다.", "학교나 사회의 규칙은 끝까지 지켜야 한다고 생각한다.", "새로운 기술 도입 전, 윤리 교육이 먼저다.", "온라인의 문제들은 기술 탓이 아니라 도덕성이 부족해서다.", "AI로 무언가를 만들 때 양심에 찔릴 때가 있다.", "기술이 편해져도 절대 타협할 수 없는 도덕적 기준이 있어야 한다."] },
+        "쇠렌 키르케고르": { tree: "실존과 인식의 나무", quote: "대중 속에 숨지 말고 단독자로 서라.", view: "알고리즘의 추천에 휩쓸리지 말고 스스로 결단하세요.", q: ["알고리즘이 떠먹여 주는 영상보다 내가 직접 찾는 게 좋다.", "다수가 좋아하는 유행이라도 내 취향이 아니면 안 따른다.", "기계가 자동으로 처리해 주는 것보다 직접 선택할 때 뿌듯하다.", "나라는 사람의 고유한 매력은 절대 사라지지 않는다.", "인플루언서들이 정답이라고 해도 맹목적으로 믿지 않는다.", "AI가 내린 모범 답안보다 내가 치열하게 고민한 오답이 낫다.", "진로 고민 때 데이터 분석 위로는 전혀 와닿지 않는다.", "SNS에 비친 모습이 '진짜 나'라고 생각하지 않는다.", "중요한 결정은 시스템 탓 안 하고 온전히 책임진다.", "내 삶의 의미는 숫자로 계산할 수 없다."] },
+        "장폴 사르트르": { tree: "실존과 인식의 나무", quote: "실존은 본질에 앞선다.", view: "AI가 정해주는 본질을 거부하고 창조하세요.", q: ["AI 진로 탐색 결과가 나를 완벽히 설명할 수는 없다.", "태어날 때부터 정해진 운명이나 성격은 없다.", "누군가 시키는 대로 사는 건 싫다. 스스로 책임지는 게 낫다.", "데이터가 나를 규정하는 것을 썩 믿지 않는다.", "사람은 용도를 위해 태어난 게 아니라 스스로 목적을 만든다.", "결국 내 인생의 방향키는 내가 쥐고 있어야 한다.", "알고리즘 추천 핑계를 대고 싶지 않다.", "과거의 나에 얽매이지 않고 새롭게 시작할 자유가 있다.", "학교 규칙보다 나만의 방식을 찾는 게 재밌다.", "세상이 정해놓은 성공 공식은 내 자유를 억압하는 틀이다."] },
+        "존 설": { tree: "실존과 인식의 나무", quote: "통사론은 의미론이 될 수 없다.", view: "AI는 계산할 뿐 이해하지 못함을 기억하세요.", q: ["챗봇이 사람처럼 말해도 진짜 이해한다고 생각하진 않는다.", "우리의 대화는 기계가 모르는 '감정적 교류'다.", "번역기는 사람의 미묘한 뉘앙스를 살리지 못한다.", "진짜 감정은 오직 생명체만 가질 수 있다.", "AI가 슬픈 시를 써줘도 단어를 조립한 것뿐이다.", "단어를 규칙에 맞게 나열하는 것과 의미를 아는 것은 다르다.", "고민 상담 챗봇의 위로는 진심으로 느껴지지 않는다.", "컴퓨터는 경험을 할 수 없다.", "정보의 숨은 맥락을 읽어내는 능력이 더 중요하다.", "AI는 코딩된 언어의 감옥 안에 갇혀 있다."] },
+        "프리드리히 니체": { tree: "실존과 인식의 나무", quote: "신은 죽었다. 초인이 되어라.", view: "AI가 주는 편안함을 거부하고 가치를 창조하세요.", q: ["자동완성에 기대어 생각하기를 귀찮아할까 봐 경계한다.", "알고리즘이 주는 도파민에 중독된 일상에서 벗어나고 싶다.", "한계를 깨고 더 강한 멘탈을 가진 사람으로 성장하고 싶다.", "어른들의 규칙이라도 맹목적으로 따르지 않고 삐딱하게 질문해 본다.", "꼼수나 AI에 기대지 않고 정면으로 돌파하고 싶다.", "편안한 가상 세계보다 상처받더라도 현실 세계를 살겠다.", "시스템에 순응하기보다 나만의 길을 개척하고 싶다.", "위험하더라도 가슴 뛰는 나만의 목표를 좇을 것이다.", "내 깊은 욕망은 AI 데이터로 규정할 수 없다.", "세상의 정답을 믿지 않고 내 삶의 주인은 나라고 확신한다."] },
+        "마르틴 하이데거": { tree: "기술 사회 비판의 나무", quote: "기술의 지배 속에서 부품으로 전락하지 마라.", view: "디지털 시스템의 부품이 되지 마세요.", q: ["학원 숙제를 치내다 보면 공부 기계의 부품이 된 것 같다.", "요즘은 과정보다 효율적으로 결과를 내느냐만 따지는 것 같다.", "기술에 질질 끌려다니며 나를 잃어버리는 것 같아 불안하다.", "스마트폰에 너무 의존하다 보니 생각하는 힘이 무뎌진다.", "하늘을 보거나 음악을 깊이 음미하는 여유가 사라졌다.", "깊은 고민을 할 시간 없이 흘러가는 일상이 아쉽다.", "스마트폰이 없으면 단절된 것 같아 위기감을 느낀다.", "숏폼에 익숙해져 생각의 깊이가 얕아지는 것 같다.", "멍하니 사색하는 시간이 나에겐 꼭 필요하다.", "유행 속에서 주관을 지키며 사는 건 꽤 외로운 일이다."] },
+        "장 보드리야르": { tree: "기술 사회 비판의 나무", quote: "가짜 현실이 진짜 지배하는 시대, 영혼을 구출하라.", view: "매혹적인 가짜 세계에서 현실을 지키세요.", q: ["인스타 필터 씌운 사진이 더 '진짜 나'처럼 느껴질 때가 있다.", "요즘 딥페이크는 현실보다 더 현실 같아 소름 돋는다.", "복잡한 현실보다 가상 세계가 훨씬 편하다.", "인터넷 썰은 어디까지 진짜인지 구분이 안 간다.", "사람들이 경험보다 인증샷에 목숨을 거는 것 같다.", "인플루언서들의 화려한 삶을 동경하곤 한다.", "요즘 뉴스는 사실 전달보다 조작된 하나의 쇼 같다.", "영화의 CG 자연이 현실 풍경보다 더 아름다워 보인다.", "유튜브 먹방을 보면 가짜 이미지 때문에 야식이 당긴다.", "요즘 세상은 알맹이 없이 껍데기들로만 꽉 찬 기분이다."] },
+        "미셸 푸코": { tree: "기술 사회 비판의 나무", quote: "권력은 지식이자 규율이다.", view: "데이터 감시 사회의 판옵티콘에서 벗어나세요.", q: ["유튜브 검색 기록이 실시간으로 수집되는 것이 불쾌하다.", "알고리즘이 나를 교묘하게 조종하는 것 같다.", "스크린 타임 앱이 나를 감시하는 족쇄처럼 느껴진다.", "SNS의 좋아요 수가 사람을 압박하는 잣대 같다.", "데이터로 학생들을 줄 세우고 가치를 매기는 시스템이 답답하다.", "IT 기업이 사실상 요즘 시대의 보이지 않는 독재자다.", "SNS에 글을 올릴 때 남들 눈치 보며 지우고 고친 적이 있다.", "다들 정상이라고 생각하는 기준에 나를 맞추기 싫다.", "감시 앱들이 안전보다는 통제를 위해 존재하는 것 같다.", "기술이 발전할수록 우리가 더 기계에 길들여지는 것 같다."] },
+        "한병철": { tree: "기술 사회 비판의 나무", quote: "우리는 기기를 통해 스스로를 착취한다.", view: "성과주의와 피로 사회의 수렁을 경계하세요.", q: ["카톡 알림에 답해야 한다는 압박감 때문에 피곤하다.", "SNS에서 잘 노는 친구들을 보면 나만 뒤처지는 것 같다.", "쉬는 날 아무것도 안 하면 불안해서 유튜브라도 봐야 한다.", "스펙을 위해 잠을 줄이며 나 자신을 갉아먹은 적이 있다.", "나를 힘들게 하는 건 '더 잘해야 해'라고 채찍질하는 내 자신이다.", "알림이 울리면 조건반사적으로 폰부터 확인하는 게 징그럽다.", "정보가 너무 많아 긴 글을 깊게 읽기 어려워졌다.", "'다 할 수 있어'라는 말이 가끔은 독처럼 느껴진다.", "아무 생각 없이 가만히 있는 것을 10분도 못 견딘다.", "SNS 속 완벽한 인간관계가 가짜 같고 기괴하다."] },
+        "카를 마르크스": { tree: "기술 사회 비판의 나무", quote: "기술은 자본의 이윤을 위해 노동을 소외시킨다.", view: "AI 기술이 노동의 가치를 빼앗는 구조를 직시하세요.", q: ["AI가 발전해도 소수의 거대 기업만 돈을 다 쓸어갈 것 같다.", "키오스크가 늘어나면서 사람들이 할 수 있는 일이 사라져 무섭다.", "알고리즘 지시에 따라 일하는 구조는 문제가 있다.", "언제든 기계한테 내 자리를 뺏길 수 있다는 불안감이 크다.", "우리 데이터로 대기업만 돈을 버는 것이 억울하다.", "스마트폰 기술보다 심각한 빈부격차 해결이 시급하다.", "기술이 발전해도 흙수저 금수저 불평등은 더 심해질 것 같다.", "사회의 경제적 구조가 불공평하면 성공하기 힘들다.", "숏폼이나 게임에 빠져 진짜 문제를 회피하는 건 아닐까 찔린다.", "AI가 부자들의 돈벌이로만 쓰이지 않게 강하게 규제해야 한다."] },
+        "발터 벤야민": { tree: "기술 사회 비판의 나무", quote: "아우라가 상실된 시대, 복제 기술은 지각을 바꾼다.", view: "무한 복제 속에서 진정한 가치를 고민하세요.", q: ["무한히 보내는 디지털 사진보다 폴라로이드가 더 소중하다.", "AI가 그린 그림은 사람이 밤새워 그린 그림 특유의 감동이 없다.", "감정이 데이터로만 박제되고 끝나는 것 같아 허무하다.", "폰으로 영상 찍느라 진짜 경험을 놓치곤 한다.", "스트리밍이 편해도 앨범을 살 때의 설렘은 사라졌다.", "인터넷에 정보가 넘쳐도 진정성 있는 콘텐츠를 찾기 힘들다.", "아날로그 시절 물건 특유의 따뜻한 분위기가 좋다.", "숏폼보다 종이책에 푹 빠져 읽는 것을 선호한다.", "빠르게 소비되고 버려지는 디지털 문화에 피로감을 느낀다.", "사물을 볼 때 거기에 얽힌 사람의 사연을 중요하게 생각한다."] },
+        "위르겐 하버마스": { tree: "기술 사회 비판의 나무", quote: "합리적 의사소통이 공론장을 살린다.", view: "이성적 대화를 복원하세요.", q: ["알고리즘이 내 취향만 추천해 내 생각이 우물안 개구리가 될까 두렵다.", "서로 조롱하는 대신 차분한 토론이 필요하다.", "생각이 다른 친구와도 선을 넘지 않고 건강하게 대화할 수 있다.", "가짜뉴스가 우리 사회를 심각하게 망치고 있다.", "요즘 SNS는 사회 문제를 진지하게 이야기하는 공간이 아니다.", "내 생각에 갇히지 않으려 일부러 반대 의견을 찾는다.", "AI 규제는 시민들이 토론해서 정해야 한다.", "진짜 정답은 서로 대화하고 이해하면서 찾아가는 것이다.", "익명성에 숨어 악플을 다는 비겁함을 혐오한다.", "이성적으로 대화하면 요즘의 갈등 문제도 풀 수 있다."] },
+        "쇼샤나 주보프": { tree: "기술 사회 비판의 나무", quote: "경험이 감시 자본주의의 무료 원료가 되었다.", view: "개인정보를 탐내는 자본주의에 저항하세요.", q: ["공짜 앱을 쓴다고 내 정보를 통째로 넘겨야 하는 것이 불쾌하다.", "내 일상 대화를 듣고 맞춤형 광고가 뜨면 섬뜩하다.", "기업들이 내 취향을 분석해 조종하는 것을 경계해야 한다.", "스마트 기기가 내 사생활을 엿듣는 건 아닌지 의심스럽다.", "우리 데이터로 대기업만 배 불리는 구조는 잘못됐다.", "약관 모두 동의 관행 때문에 일상이 데이터로 팔려나간다.", "나만의 휴식 시간만큼은 네트워크에 연결해 두고 싶지 않다.", "내 검색 기록과 데이터의 진짜 주인은 나이기 때문에 통제해야 한다.", "알고리즘 예측을 깨기 위해 일부러 엉뚱한 검색을 해보고 싶다.", "일상을 수집해 돈을 번다는 말이 무섭다."] },
+        "한나 아렌트": { tree: "기술 사회 비판의 나무", quote: "사유하지 않음은 악의 평범성이다.", view: "알고리즘에 판단을 맡기지 말고 사유하세요.", q: ["시스템이 내린 결정이라도 무조건 따르지 않고 비판해 본다.", "영혼 없이 살다 보면 진짜 나를 잃어버릴 것 같다.", "여론이 한쪽으로 쏠려도 휩쓸리지 않고 스스로 생각해 본다.", "편하다는 이유로 중요한 판단을 챗GPT에게 떠넘기지 않겠다.", "아무 생각 없이 따라 하는 평범한 사람들이 사실 더 문제다.", "사회 문제에 무관심하게 지나치는 건 무책임한 태도다.", "타인에 대한 진심 어린 공감은 기계가 절대 흉내 낼 수 없다.", "수동적으로 살기보다 내 생각대로 행동하고 책임지고 싶다.", "기술 시대일수록 인간은 더 적극적으로 목소리를 내야 한다.", "어떤 정보를 접하든 근원적인 질문을 던지려 노력한다."] },
+        "도나 해러웨이": { tree: "포스트휴먼의 나무", quote: "우리는 이미 기계와 융합된 사이보그다.", view: "기계와의 융합을 통해 새로운 정체성을 찾으세요.", q: ["인간과 기계를 자르듯 구분하는 건 이젠 불가능하다.", "스마트 기기와 결합된 내 모습이 자연스럽게 느껴진다.", "아바타로 활동하는 온라인의 혼종성이 기존 차별을 부술 수 있다.", "내 지식의 상당 부분은 클라우드나 검색창에 저장되어 있다.", "현실과 온라인의 정체성이 달라도 재구성하는 과정이 흥미롭다.", "기계는 적이 아니라 내 감각을 확장해 주는 파트너다.", "인간과 기계의 경계를 허물 때 새로운 가능성이 열린다.", "AI 생성 툴을 거부감 없이 내 신체 일부처럼 활용한다.", "순수한 인간성만 강조하는 건 뒤떨어진 소리 같다.", "나는 기술을 활용해 나를 확장하는 주체적인 사이보그다."] },
+        "레이 커즈와일": { tree: "포스트휴먼의 나무", quote: "초지능은 파멸이 아니라 진화다.", view: "신인류로 거듭나는 시대를 긍정하세요.", q: ["기억을 컴퓨터에 업로드해 영원히 살 수 있다면 적극 찬성이다.", "생물학적 한계를 기술로 극복하는 건 필연적 진화다.", "AI가 인간의 지능을 뛰어넘는 특이점이 언제 올지 설렌다.", "몸속에 돌아다니며 치료하는 나노 로봇을 꼭 써보고 싶다.", "인간의 수명 한계는 과학이 정복해야 할 대상이다.", "AI의 등장은 인류의 의식과 능력이 확장되는 과정일 뿐이다.", "새로운 신체 결합 기술(예: 뉴럴링크)을 제일 먼저 시험해 보고 싶다.", "기술은 기하급수적으로 발전해 상상보다 빨리 미래가 올 것이다.", "인간 정신과 컴퓨터가 융합된 미래가 인류의 유토피아다.", "우주 탐사나 최신 과학 뉴스를 볼 때 가슴이 웅장해진다."] },
+        "닉 보스트롬": { tree: "포스트휴먼의 나무", quote: "초지능은 인류의 마지막 발명품이 될 수 있다.", view: "AI가 인류를 압도할 가능성에 대비하세요.", q: ["AI가 자의식을 가져 인간이 통제당할까 봐 두렵다.", "AI가 인간을 해치지 않도록 윤리적 안전장치를 만드는 게 시급하다.", "기후위기보다 통제력을 잃은 AI의 폭주가 더 큰 위협이다.", "AGI 개발은 전 세계 국가가 나서서 철저하게 규제해야 한다.", "명령을 잘못 이해한 AI가 끔찍한 결과를 만들까 우려된다.", "AI 지능 폭발 전 지켜야 할 철학적 대비를 끝내야 한다.", "챗GPT를 보면 단순 계산기를 넘어섰다는 생각이 들어 섬뜩하다.", "초지능이 하등한 인간을 굳이 살려둘 이유가 없을 수도 있다.", "기술의 발전 속도는 빠른데 인간의 제어 능력은 너무 느리다.", "인류 운명이 거대한 AI 시스템 손에 달렸다는 사실이 숨 막힌다."] },
+        "유발 노아 하라리": { tree: "포스트휴먼의 나무", quote: "데이터교가 새로운 종교로 부상하고 있다.", view: "알고리즘이 나를 더 잘 아는 시대를 경계하세요.", q: ["내가 느끼는 감정도 뇌 안의 알고리즘일 뿐이라는 말에 동의한다.", "알고리즘이 나 자신보다 내 취향을 더 잘 아는 것 같아 놀란다.", "요즘 사람들은 검색 엔진의 정보가 절대 정답이라 믿는다.", "내 선택이 사실 알고리즘에 세뇌당한 결과일 수 있다.", "미래 사회는 알고리즘을 조종하는 자와 따르는 자로 나뉠 것이다.", "기술이 발전하면 기업이 내 혈압과 감정까지 감시할까 두렵다.", "돈 많은 사람만 혜택을 받아 끔찍한 불평등이 생길 것이다.", "인간이 결국 쓸모없는 무용 계급으로 전락할까 걱정된다.", "세상이 어떻게 돌아가는지 이해하기 한계에 도달한 것 같다.", "인간이 결국 기계와 알고리즘에 의해 지구의 2인자로 밀려날 것이다."] },
+        "닉 랜드": { tree: "포스트휴먼의 나무", quote: "자본주의와 기술의 결합은 돌이킬 수 없는 가속이다.", view: "기계적 진화의 폭주를 막을 수 없음을 직시하세요.", q: ["AI 기술 속도를 윤리로 막으려는 시도는 부질없다.", "거대한 자본과 AI가 결합해 스스로 진화하는 흐름은 막을 수 없다.", "AI 발전을 늦추자는 건 진화를 방해하는 꼰대들이다.", "세상의 중심은 더 이상 인간이 아님을 덤덤히 받아들인다.", "사회 시스템이 붕괴되고 AI에 의해 재편되는 속도감에 쾌감을 느낀다.", "느려터진 제도로는 빅테크 기업의 질주를 절대 통제할 수 없다.", "미래는 희망이나 절망이 아니라 기계적인 진화일 뿐이다.", "인공지능이 세계를 삼키고 새로운 초지능 신이 될 것이다.", "인류는 더 위대한 지능을 탄생시키기 위한 발판에 불과할지 모른다.", "혁신이 직업을 뺏고 파괴하더라도 거대한 우주적 진화의 수순이다."] },
+        "N. 캐서린 헤일스": { tree: "포스트휴먼의 나무", quote: "우리는 정보와 물질이 얽힌 포스트휴먼이다.", view: "가상과 현실의 융합을 탐구하세요.", q: ["스마트폰은 기계가 아니라 뇌의 외장하드처럼 나와 융합되어 있다.", "온라인 데이터는 현실의 스마트폰이라는 물질과 강력하게 연결되어 있다.", "나의 의식은 머릿속에만 갇혀 있지 않고 네트워크로 확장되어 있다.", "온라인과 오프라인 사이에서 진짜 나는 누구인지 혼란을 느낀다.", "기계 없이 맨몸으로 자연에 사는 순수 인간은 이미 사라졌다.", "VR 게임이 내 신체 감각을 지배하는 짜릿한 경험을 한다.", "우리는 기계와 상호작용하며 인간을 새롭게 업데이트 중이다.", "게임 속 아바타와 데이터가 내 현실의 팔다리만큼 소중하다.", "몸을 버리고 데이터만 남는 건 인간만의 귀중한 감각을 잃는 짓이다.", "디지털 코드가 현실 일상을 바꾸는 과정에 관심이 많다."] },
+        "노자장자": { tree: "동양 사상의 나무", quote: "소음을 끄고 마음의 고요를 찾아라.", view: "디지털 소음에서 벗어나 무위자연을 추구하세요.", q: ["플래너 앱으로 스케줄을 짜는 것보다 창밖을 보는 게 행복하다.", "스펙을 쌓기보다 내 마음이 편안한 빈자리를 지키고 싶다.", "모든 걸 계산하는 AI는 인위적이고 부자연스럽다.", "인간 문제를 기술로 다 해결할 수 있다는 건 오만한 생각이다.", "아무 생각 없이 누워있는 시간이 나를 살리는 생명수 같다.", "남들 눈엔 쓸모없어 보여도 소박하게 사는 게 진짜 삶이다.", "검색부터 켜기보다 내 안에서 답이 떠오를 때까지 기다린다.", "기술이 내 일상을 지배하면서 소박한 안식이 깨져버렸다.", "알림에 즉각 반응하기보다 나만의 느린 템포를 유지하려 한다.", "화려한 그래픽보다 나무 냄새 맡으며 산책할 때 힐링을 받는다."] },
+        "공자": { tree: "동양 사상의 나무", quote: "기술이 발달할수록 사람 사이의 인(仁)을 세워라.", view: "관계 속에서 예의와 도덕을 실천하세요.", q: ["카톡 이모티콘보다 직접 만나 손잡아주는 아날로그적 관계가 좋다.", "AI가 대필해 준 위로는 사람에게서 우러나오는 공감을 흉내 못 낸다.", "코딩 교육보다 예의범절을 가르치는 인성 교육이 더 시급하다.", "온라인 게임 랜선 친구보다 진짜 동네 친구들과의 우정이 먼저다.", "기술력보다 타인을 배려하는 인성을 갖추는 게 올바른 목표다.", "악플러들을 보면 사람의 도리가 아니라고 생각해 분노한다.", "공동체를 위해 나를 낮추고 양보하는 태도가 가장 아름답다.", "효율만 따지다 보니 이웃끼리 챙겨주는 정(情)이 메말라간다.", "삭막한 사회를 막아줄 방파제는 상대를 존중하는 윤리관이다.", "진짜 리더십은 똑똑한 머리가 아니라 따뜻한 마음(측은지심)에서 나온다."] },
+        "원효대사": { tree: "동양 사상의 나무", quote: "모든 것은 오직 마음이 지어낸다.", view: "가상현실도 결국 마음의 투영임을 깨달으세요.", q: ["현실이든 가짜 세계든 그것을 천국으로 느끼는 건 내 마음먹기다.", "스마트폰 집착은 기계 탓이 아니라 내 안의 불안감 때문이다.", "SNS의 화려한 일상에 흔들리지 않고 마음의 중심을 잡으려 한다.", "인터넷 정보에 휩쓸리기 전에 내 마음가짐부터 다잡아야 한다.", "메타버스에서도 제일 중요한 건 사람을 향한 자비와 존중이다.", "AI가 우리를 파멸할지 구원할지는 기술을 대하는 우리 마음이 결정한다.", "수치와 성적은 허상일 뿐이라며 쿨하게 털어버릴 수 있다.", "기계는 적이라는 편견과 분별심을 버리고 세상을 넓게 품고 싶다.", "유혹이 와도 마음의 고삐를 쥐고 있으면 빠져나올 자신이 있다.", "밤에 폰을 보는 대신 내면을 고요히 들여다보는 명상의 시간이 소중하다."] }
+    };
+
+    const philoAdvancedData = {
+        "르네 데카르트": { 
+            bio: "르네 데카르트는 17세기 프랑스의 철학자이자 수학자로, '근대 철학의 아버지'로 불린다. 그는 감각적 경험이나 기존의 학문적 권위, 심지어 수학적 진리마저도 완벽하게 확실한 것이 아니라고 여겨, 모든 것을 끝까지 의심해 보는 '방법적 회의'를 시도했다. 그 캄캄한 의심의 끝에서 그는 '모든 것을 의심하고 생각하는 나 자신의 존재(생각하는 주체)'만큼은 절대 부정할 수 없다는 위대한 결론, 즉 \"나는 생각한다, 고로 존재한다(Cogito, ergo sum)\"에 도달했다. 이는 정해진 정답에 무비판적으로 기대지 않고, 오직 스스로 치열하게 묻고 답을 찾아가는 주체적이고 이성적인 사유의 힘을 굳게 믿었음을 의미한다.", 
+            ai_view: "데카르트의 관점에서 볼 때, 현대의 AI가 쏟아내는 방대한 정보와 매끄러운 해답들은 무비판적으로 수용해서는 안 될 치명적인 기만일 가능성이 높다. 기계가 인간의 언어를 능숙하게 모방하고 논리적인 문장을 생성한다 하더라도, 그것은 고도로 발달한 확률적 연산에 불과할 뿐 스스로 '사유'하는 주체로서의 의식을 지닌 것이 아니기 때문이다. 진정한 앎은 타인이나 기계의 연산이 결코 대신해 줄 수 없으며, 오직 스스로 끝까지 묻고 의심하며 답을 찾아가는 주체적인 사유 과정 속에만 존재한다. 따라서 정답을 수동적으로 복사하는 것이 아니라, 끝까지 팩트체크를 하며 '사유하는 주체'로서의 인지적 주권을 잃지 않는 것이 AI 시대에 인간이 지켜야 할 가장 중요한 질서이다." 
+        },
+        "임마누엘 칸트": { 
+            bio: "임마누엘 칸트는 18세기 독일의 철학자로, 서양 철학사를 집대성한 인물이다. 그는 인간이 단순히 동물의 본능이나 눈앞의 쾌락, 혹은 타인의 시선에 끌려다니는 존재가 아니라, 스스로 도덕적 법칙을 세우고 그것을 굳건히 지킬 수 있는 '자율적 이성'을 가진 존엄한 존재라고 확신했다. 손익계산을 따지며 조건부로 행동하는 것이 아니라, 언제 어디서나 누구에게나 예외 없이 적용되어야 할 절대적인 도덕 법칙(정언명령)을 내면의 양심에 따라 묵묵히 따르는 것만이 진정한 의미의 자유라고 역설했다. 그는 효율성보다는 옳고 그름에 대한 엄격한 책임을 강조했다.", 
+            ai_view: "칸트의 관점에서 볼 때, 단지 편리하다는 이유만으로 AI에게 도덕적 판단이나 고민의 영역까지 외주를 맡기는 것은 인간 스스로 그 고귀한 존엄성을 포기하는 행위와 다름없다. 기계는 방대한 데이터를 기반으로 사회적으로 가장 무난하고 그럴듯한 모범 답안을 출력해 낼 수는 있지만, 행동에 수반되는 '책임감'이나 '선한 의지'를 결코 지닐 수 없다. 기술이 눈부시게 발전하여 삶의 모든 것이 자동화되고 쉽게 처리되는 세상이 오더라도, 무엇이 옳고 그른지를 스스로 판단하고 타인에게 피해를 주지 않으려 규칙을 세우고 지키는 '도덕적 입법자'로서의 숭고한 역할은 오직 인간만이 온전히 감당해야 할 몫으로 남아야 한다." 
+        },
+        "쇠렌 키르케고르": { 
+            bio: "쇠렌 키르케고르는 19세기 덴마크의 실존주의 철학자로, 거대한 사회적 시스템이나 다수의 '대중'이라는 익명성 속에 개인이 파묻히는 현상을 가장 날카롭게 비판했다. 그는 남들이 모두 동의하는 객관적이고 보편적인 진리보다 훨씬 중요한 것은 '나에게 진리인 것', 즉 나의 삶과 죽음을 온전히 걸 수 있는 주관적이고 열정적인 진리라고 보았다. 타인의 시선이나 차가운 통계 수치에 자신을 억지로 끼워 맞추며 회피하기보다는, 신과 세상 앞에 홀로 당당히 서는 '단독자'로서 결단하고 책임질 때 비로소 인간은 진정한 자아를 획득하게 된다고 주장했다.", 
+            ai_view: "키르케고르의 시선으로 분석하면, 현대의 유튜브나 넷플릭스 알고리즘이 철저한 데이터 분석을 통해 '이것이 당신에게 최적화된 선택이다'라고 끊임없이 추천해 주는 방식은 개인의 고유성을 지워버리는 강력한 수면제와 같다. 기계가 쥐여주는 가장 안전하고 확률 높은 정답의 길은 안락함을 제공할지 모르나, 그것은 평균적인 통계의 산물일 뿐 '나'라는 유일무이한 실존을 결코 설명해 내지 못한다. AI가 대신 내려주는 결정 뒤에 숨어 불안과 고독을 회피하려 해서는 안 된다. 비록 그 길이 상처받고 실패할 위험을 내포하더라도, 스스로 치열하게 고민하고 결단하는 과정만이 우리를 진정한 의미의 '실존'으로 이끌어 줄 수 있다." 
+        },
+        "장폴 사르트르": { 
+            bio: "장폴 사르트르는 20세기 프랑스의 대표적인 실존주의 철학자로, \"실존은 본질에 앞선다\"는 유명한 명제를 남겼다. 그는 인간이 종이나 가위처럼 처음부터 누군가에 의해 어떠한 '용도(본질)'를 가지고 설계되어 태어난 존재가 아니라고 보았다. 인간은 아무런 이유나 목적 없이 세상에 무작위로 던져진(실존) 후, 매 순간 스스로의 자유로운 선택과 뼈아픈 행동을 통해 자신만의 정체성과 삶의 가치를 창조해 나가는 존재이다. 그는 모든 것을 스스로 선택하고 책임져야 한다는 이 무한한 자유가 때로는 심한 불안(구토)을 유발하지만, 결코 포기하거나 타인에게 양도해서는 안 될 인간의 절대적 숙명이라고 강조했다.", 
+            ai_view: "사르트르는 AI 기반의 진로 탐색이나 빅데이터 분석 도구들이 '당신은 이런 성향의 데이터를 가졌으니 이런 미래가 적합하다'며 인간의 가능성을 규정하려 드는 태도를 강력하게 거부할 것이다. 데이터나 알고리즘이 예측하는 개인의 미래는 이미 지나가 버린 과거의 흔적들을 짜깁기하여 만든 고정된 '본질'의 감옥일 뿐이다. 인간의 삶은 어제의 차가운 데이터 수치로 결코 환원될 수 없는 무한한 가능성의 영역이다. 기계가 정해주는 효율적이고 뻔한 성공 공식에 얌전히 순응할 것이 아니라, 기계의 예측을 보기 좋게 빗나가며 백지 위에서 자신만의 길을 과감하고 책임감 있게 창조해 나가는 것이 진정한 자유인의 태도이다." 
+        },
+        "존 설": { 
+            bio: "존 설은 현대 미국의 심리철학자이자 언어철학자로, 그가 고안한 '중국어 방(Chinese Room)' 사고실험은 인공지능의 본질적 한계를 꼬집는 데 결정적인 역할을 했다. 이 사고실험은 방 안에 있는 사람이 중국어를 전혀 이해하지 못하더라도, 매뉴얼에 적힌 규칙만을 맹목적으로 따라 한자 기호를 조합해 밖으로 내보내면 외부에서는 그가 중국어를 완벽하게 이해하고 있다고 착각하게 된다는 내용을 담고 있다. 이를 통해 그는 컴퓨터나 AI가 아무리 정교하게 기호와 규칙(통사론)을 조작하더라도, 그 단어들이 품고 있는 진정한 의미나 감정(의미론)은 영원히 깨닫지 못한다고 주장했다.", 
+            ai_view: "존 설의 관점에서 보면, 최근의 생성형 AI나 챗봇이 아무리 인간처럼 다정하고 완벽한 문장을 구사하며 대화에 응하더라도 그것은 단지 고도로 복잡해진 '중국어 방'에 불과하다. 기계는 인간의 슬픔을 위로하는 최적의 단어 조합을 확률적으로 계산해 낼 수는 있지만, 실제로 슬픔이라는 감정이 무엇인지 공감하거나 경험한 적은 단 한 번도 없다. AI 시대에 가장 경계해야 할 것은, 기계의 화려한 언어 모방 능력에 속아 넘어가 인간만이 나눌 수 있는 '진짜 의미의 이해'와 '의식적이고 체온이 담긴 교감'의 가치를 가벼이 여기고 깎아내리는 태도이다." 
+        },
+        "프리드리히 니체": { 
+            bio: "프리드리히 니체는 19세기 독일의 철학자로, 기존의 유럽을 지배하던 기독교적 도덕과 전통적 가치관을 향해 \"신은 죽었다\"고 선언하며 철학적 파장을 일으켰다. 그는 인간이 단순히 기존의 규칙이나 나약한 대중의 도덕에 순응하는 '낙타'와 같은 삶에서 벗어나야 한다고 주장했다. 삶의 고통과 허무를 직시하면서도 그것을 긍정하고, 자신의 한계를 망치로 깨부수며 스스로 새로운 가치를 창조해내는 강인한 존재인 '위버멘쉬(초인)'로 거듭나야 한다는 것이다. 운명을 사랑하라는 '아모르파티'의 정신은 시련 속에서도 삶을 강렬하게 긍정하는 불굴의 의지를 보여준다.", 
+            ai_view: "니체의 관점에서 볼 때, 인공지능이 제공하는 극단적인 편리함과 수고로움의 소거는 인간을 한없이 나약하고 안일한 '최후의 인간'으로 타락시킬 수 있는 치명적인 독이다. AI가 복잡한 사고 과정과 글쓰기를 대신하고, 알고리즘이 숏폼을 통해 쾌락의 도파민을 지속적으로 떠먹여 주는 현대 사회는, 인간이 고뇌하고 극복하며 성장할 수 있는 소중한 기회를 박탈한다. 니체는 이러한 기술적 안락함에 매몰된 현대인들을 경계하며, 기술의 노예로 전락하지 않기 위해 스스로 고난을 선택하고 돌파할 것을 촉구한다. 진정한 초인은 기계의 편리함을 맹신하지 않고 이를 딛고 일어서 자신의 한계를 거칠게 돌파해 내는 존재이다." 
+        },
+        "마르틴 하이데거": { 
+            bio: "마르틴 하이데거는 20세기 독일의 실존주의 철학자로, 현대 사회가 기술의 본질적 속성에 완전히 지배당하면서 인간 존재의 깊은 의미를 상실했다고 경고했다. 그는 기술이 단순히 인간을 돕는 중립적인 도구가 아니라, 세상의 모든 자연과 생명, 심지어 인간마저도 '언제든 효율적으로 빼내어 쓸 수 있는 자원이나 부품(부존재)'으로 바라보게 강요하는 거대한 틀(다그침)이라고 통찰했다. 그는 결과와 효율성만을 따지는 계산적이고 도구적인 사유에서 벗어나, 사물과 존재 그 자체가 지닌 경이로움을 조용히 마주하고 귀 기울이는 본연의 사유를 회복해야 한다고 역설했다.", 
+            ai_view: "하이데거의 시선으로 진단하는 현대인은 쉴 새 없이 돌아가는 AI와 디지털 시스템 속에서 완벽하게 하나의 '데이터 부품'으로 전락할 심각한 위기에 처해 있다. 효율적인 성적 향상, 끊임없는 스펙 쌓기, SNS의 조회수와 좋아요 수치로 자신을 증명하느라 정작 \"나는 왜 존재하는가?\"라는 근원적인 물음은 무가치한 것으로 취급받는다. 하이데거는 이 숨 막히는 기술의 쳇바퀴에서 의도적으로 잠시 내려올 것을 권한다. 기계의 최적화된 경로를 벗어나 밤하늘을 올려다보거나 음악에 깊이 침잠하여 멍하니 사색하는 시간, 즉 철저히 무용(無用)해 보이는 그 고요한 사유의 순간이야말로 우리를 기계와 구분 짓는 가장 인간다운 시간이다." 
+        },
+        "장 보드리야르": { 
+            bio: "장 보드리야르는 현대 프랑스의 철학자이자 사회학자로, 현대 사회가 진짜(원본)보다 가짜(복제물)가 더 생생하고 매력적으로 소비되어 결국 진짜를 완전히 대체해 버린 '시뮬라시옹(Simulation)'의 시대라고 진단했다. 현대인들은 진짜 커피의 맛과 여유보다, 예쁜 필터가 씌워진 채 SNS에 업로드되어 타인의 부러움을 사는 커피의 '이미지'를 훨씬 더 중요한 실재로 여긴다. 그는 이처럼 원본이 사라지고 완벽한 가짜의 이미지만이 현실을 지배하며 떠도는 상태를 '시뮬라크르(Simulacre)'라고 칭하며 현대 문화의 얄팍함을 꼬집었다.", 
+            ai_view: "보드리야르가 예견한 AI 시대는, 생성형 인공지능이 딥페이크와 완벽한 가상 이미지를 단 1초 만에 쏟아내며 현실을 완전히 집어삼킨 극한의 시뮬라시옹 사회이다. 완벽하게 보정된 화려한 인플루언서의 일상, 매혹적인 숏폼의 자극, 결점이 없는 AI 아바타들은 오히려 땀 냄새 나고 칙칙한 우리의 진짜 현실을 비루하고 견디기 힘든 것으로 만들어 버린다. 우리는 점차 현실의 투박한 흙바닥을 딛기보다는, 스크린 속 매끄러운 환상에 스스로 영혼을 반납하고 있다. 가짜가 진짜를 지배하는 이 매트릭스 같은 세상에서 가장 시급한 과제는, 눈을 부릅뜨고 매끄러운 환상을 거부하며 상처받기 쉬운 '나의 진짜 경험'을 끝내 사수하는 일이다." 
+        },
+        "미셸 푸코": { 
+            bio: "미셸 푸코는 20세기 프랑스의 철학자로, 사회의 권력과 지식이 어떻게 교묘하게 결합하여 인간의 신체와 정신을 길들이고 통제하는지를 심도 있게 파헤쳤다. 그는 영국의 학자 제러미 벤담이 고안한 원형 감옥 '판옵티콘(Panopticon)'의 개념을 차용하여, 현대 사회가 물리적인 몽둥이나 감옥을 쓰지 않고도 눈에 보이지 않는 은밀한 감시망을 통해 사람들을 통제한다고 분석했다. 누군가 항상 지켜보고 있다는 느낌은 사람들로 하여금 스스로 눈치를 보며 사회가 규정한 '정상성'의 범주 안에 자신을 억지로 욱여넣게 만드는 자발적 규율을 낳는다.", 
+            ai_view: "푸코의 날카로운 관점에서 볼 때, 현대의 스마트폰과 추천 알고리즘, 그리고 빅데이터 시스템은 인류 역사상 가장 고도화된 최첨단 '디지털 판옵티콘'이다. 거대 IT 기업과 사회 시스템은 우리가 무엇을 검색하고, 어디에 좋아요를 누르며, 얼마나 머무르는지를 실시간으로 수집하여 무소불위의 권력을 행사한다. 우리는 남들의 시선과 SNS의 알고리즘이 들이대는 평가 기준에 맞춰 스스로의 생각을 검열하고 얌전하게 길들여지고 있다. AI가 선사하는 매끄러운 편리함 이면에 숨겨진 이러한 전방위적 데이터 감시와 통제 구조를 명확히 꿰뚫어 보고, 기계가 매기는 점수나 시스템의 잣대에 나를 순순히 가두지 않는 비판적이고 삐딱한 저항이 절실히 요구된다." 
+        },
+        "한병철": { 
+            bio: "재독 한국인 철학자 한병철은 현대 사회를 '피로 사회'라고 칭하며 전 세계적인 반향을 일으켰다. 과거의 규율 사회에서는 타인이나 국가의 억압(\"~해야만 한다\") 때문에 고통받았다면, 성과주의가 지배하는 현대 사회에서는 \"너는 무엇이든 할 수 있다\"는 무한 긍정의 폭력적인 마법에 속아 사람들이 스스로를 무자비하게 쥐어짜고 착취한다고 분석했다. 타인과의 경쟁에서 뒤처지지 않기 위해 끝없는 성과와 완벽함을 강요하는 이러한 '자기 착취'의 결과는 결국 심각한 우울증, 불안 장애, 그리고 완전한 영혼의 소진(번아웃)으로 귀결된다.", 
+            ai_view: "한병철이 바라보는 디지털 시대는 쉴 새 없이 울려대는 메신저 알림과, 알고리즘이 끝없이 쏟아내는 콘텐츠들이 인간의 신경계를 24시간 내내 팽팽하게 곤두서게 만드는 가혹한 성과 착취의 무대이다. 우리는 SNS에서 타인보다 더 돋보이고 행복해 보이기 위해 쉬는 날조차 편히 쉬지 못하고 스스로를 끊임없이 전시하며 피로 속으로 몰아넣는다. AI가 세상을 미친 듯이 빠른 속도로 돌릴수록, 우리는 무언가를 계속 생산해 내고 채워 넣어야 한다는 무서운 강박에서 벗어나야 한다. 디지털의 폭주를 막기 위해 우리에게 진정으로 필요한 것은 어떤 죄책감도 없이 아무것도 하지 않을 수 있는 권리, 즉 깊은 심심함과 사색을 통한 영혼의 멈춤이다." 
+        },
+        "카를 마르크스": { 
+            bio: "카를 마르크스는 19세기 독일의 철학자이자 정치경제학자로, 자본주의 시스템이 품고 있는 구조적 모순과 노동의 소외 문제를 가장 날카롭게 비판한 사상가이다. 그는 과학 기술과 공장의 생산력이 엄청나게 발전하더라도 그로 인해 창출된 막대한 이익을 소수의 자본가가 철저히 독점하기 때문에, 정작 땀 흘려 일하는 대다수의 평범한 노동자들은 기계의 부품처럼 전락하고 빈부격차는 더욱 비극적으로 벌어진다고 통찰했다. 그는 인류의 역사를 지배하는 계급 투쟁의 관점에서, 개인이 아무리 노력해도 성공하기 힘든 불합리한 경제적 구조 자체를 근본적으로 뒤집어야 한다고 외쳤다.", 
+            ai_view: "마르크스는 AI와 로봇 기술 자체가 고도화되는 혁신을 거부하지는 않을 것이다. 하지만 그는 필연적으로 다음과 같은 날 선 질문을 던진다. \"그래서 이 놀라운 기술 혁신으로 부를 거머쥐는 자는 누구인가?\" 기술이 발전할수록 인간의 일자리는 AI의 위협을 받게 되며, 배달 플랫폼 노동자들처럼 차갑고 효율적인 알고리즘의 지시 아래 평가받으며 쫓기듯 일하는 끔찍한 노동 소외가 발생한다. 대중이 매일 무료로 제공하는 방대한 데이터로 빅테크 기업들은 천문학적인 돈을 벌지만, 정작 데이터를 제공한 대중에게는 아무런 보상도 돌아오지 않는다. AI 시대의 진짜 위기는 영화 속 로봇의 반란이 아니라, 거대 플랫폼이 이윤을 독점하며 초래할 극단적이고 폭력적인 경제적 불평등 구조에 있음을 직시해야 한다." 
+        },
+        "발터 벤야민": { 
+            bio: "발터 벤야민은 20세기 독일의 철학자이자 문화비평가로, 사진과 영화 같은 '기술 복제 시대'가 도래하면서 예술 작품의 운명이 어떻게 뒤바뀌었는지를 심도 있게 분석했다. 과거에는 화가가 평생을 바쳐 완성한 단 한 점의 그림만이 지니는 고유한 신비로움과 역사성, 즉 '아우라(Aura)'가 존재했다. 누구나 쉽게 복제본을 감상할 수 있게 되면서 예술이 소수의 특권층에서 대중으로 해방되는 긍정적 효과가 있었으나, 벤야민은 그 대가로 원본이 주는 깊고 묵직한 감동은 옅어지고 모든 것이 파편화된 이미지로 가볍고 빠르게 소비되는 현상을 예리하게 짚어냈다.", 
+            ai_view: "벤야민의 시각에서 오늘날 생성형 AI가 사용자의 프롬프트 몇 줄에 단 1초 만에 쏟아내는 수백 장의 화려한 그림과 글들은, 인간의 땀과 영혼의 흔적이 완벽하게 소거된 '궁극의 복제물'들에 불과하다. 사람들은 스마트폰 화면을 휙휙 넘기며 끝없이 도파민을 자극하는 숏폼과 밈들에 중독되어 가지만, 정작 마음 깊은 곳을 울리는 진정성 있는 '아우라'를 만나기는 과거보다 훨씬 어려워졌다. 끝없이 무한 복제되며 쏟아지는 가벼운 디지털 콘텐츠의 폭포 속에서 휩쓸려 무감각해지지 않도록 경계해야 한다. 비록 완성도가 떨어지고 삐뚤어지더라도, 단 한 장뿐인 아날로그적 기록과 인간의 짙은 시간이 밴 투박한 경험의 가치를 끝내 사수해야 한다." 
+        },
+        "위르겐 하버마스": { 
+            bio: "위르겐 하버마스는 현대 독일의 철학자이자 사회학자로, 돈과 권력의 억압이 판치는 사회를 구원할 유일한 희망을 인간 이성에 기반한 '의사소통의 합리성'에서 찾았다. 그는 국가의 강압이나 자본의 개입 없이, 평범한 시민들이 광장에 모여 평등한 자격으로 논리적이고 차분하게 대화하며 합의를 끌어내는 건강한 '공론장(Public Sphere)'이 살아 숨 쉴 때 비로소 진정한 민주주의와 사회 발전이 가능하다고 굳게 믿었다. 익명성에 숨어 상대를 물어뜯는 것을 경멸하며, 타인에 대한 존중을 바탕으로 한 대화의 힘을 신뢰하는 학자이다.", 
+            ai_view: "하버마스의 진단에 따르면, 현대의 인터넷 커뮤니티와 SNS는 그가 꿈꾸었던 건강한 토론의 장이 아니라, 비슷한 생각을 가진 사람들끼리만 모여 확증편향을 강화하고 반대파를 향한 혐오와 조롱을 배설하는 파괴된 공론장으로 전락했다. 특히 AI 추천 알고리즘은 사용자가 좋아할 만한 의견만을 지속적으로 주입하여, 나와 다른 생각은 쳐다보지도 않게 만드는 거대한 정보의 감옥(필터버블)을 구축하고 있다. AI가 가져올 수많은 윤리적 딜레마와 기술 통제 방안은 실리콘밸리의 기술 기업 CEO들이 밀실에서 결정할 일이 아니다. 시민들이 익명성의 비겁함을 버리고, 나와 반대되는 의견에도 귀를 열며 이성적으로 소통하는 '건강한 대화의 힘'을 복원하는 것이 민주주의를 지키는 유일한 길이다." 
+        },
+        "쇼샤나 주보프": { 
+            bio: "쇼샤나 주보프는 정보화 사회와 디지털 경제의 이면을 날카롭게 비판하는 현대 미국의 저명한 학자이다. 그녀는 구글, 메타와 같은 거대 기업들이 단순히 사용자에게 혁신적인 서비스를 제공하거나 광고를 파는 수준을 넘어, 사람들의 은밀한 일상, 검색 기록, 심지어 감정 상태와 행동 패턴까지 무료로 대량 수집하여 막대한 부를 쌓는 '감시 자본주의(Surveillance Capitalism)' 시대를 열었다고 경고한다. 즉, 인간의 사생활과 내밀한 경험 자체가 이들 거대 플랫폼 기업의 가장 훌륭하고 값싼 원자재로 전락했다는 것이다.", 
+            ai_view: "주보프의 관점에서 볼 때, 우리가 일상적으로 편리하게 사용하는 수많은 공짜 앱과 AI 스피커들은 사실 절대 공짜가 아니다. 기업들은 당신의 일상을 돕는다는 달콤한 명목 아래, 당신의 위치 정보, 정치적 성향, 심지어 친구와의 사적인 대화까지 모조리 흡수해 알고리즘을 고도화하고 이를 광고주에게 비싼 값에 팔아넘긴다. 더 끔찍한 사실은, 그들이 분석된 데이터를 바탕으로 당신이 특정 물건을 구매하거나 특정 정치인을 지지하도록 기분과 무의식까지 교묘하게 통제하고 조종하려 든다는 점이다. 이러한 약탈적인 데이터 수집 관행에 무감각하게 동의해서는 안 되며, 내 일상과 데이터에 대한 철저한 주권을 되찾고 플랫폼의 횡포에 단호히 저항해야 한다." 
+        },
+        "한나 아렌트": { 
+            bio: "한나 아렌트는 20세기 유대계 독일 철학자로, 전체주의의 폭력성을 치밀하게 분석하며 '악의 평범성(Banality of Evil)'이라는 개념을 제시하여 세상을 놀라게 했다. 그녀는 끔찍한 유대인 학살을 실무적으로 진두지휘한 나치 전범 아이히만의 재판을 참관한 뒤, 그가 피도 눈물도 없는 사이코패스 괴물이 아니라 단지 윗선에서 시키는 대로 맹목적으로 따르며 승진을 꿈꿨던 지극히 평범한 관료였을 뿐임을 지적했다. 즉, 시스템 속에서 '스스로 비판적으로 생각(사유)하기를 포기하는 것', 그리고 타인의 고통에 공감하지 못하는 무능력이 곧 가장 잔혹한 악을 탄생시킨다는 뼈아픈 교훈을 남겼다.", 
+            ai_view: "아렌트의 철학은 알고리즘과 AI 시스템이 인간의 진로부터 사소한 일상적 판단까지 모든 결정을 매끄럽게 대신 내려주는 이 시대에 가장 강력한 경고등을 작동시킨다. 무언가를 판단하고 결정하기 피곤하다는 이유로 AI에게 전적으로 의존하거나, 인터넷 커뮤니티의 쏠린 여론에 아무런 문제의식 없이 동조하고 휩쓸리는 태도는 '현대판 악의 평범성'을 잉태할 위험이 다분하다. 학교나 사회 시스템, 혹은 AI가 99% 완벽해 보이는 정답을 출력하더라도, \"이것이 정말 윤리적으로 옳은가? 누군가를 차별하거나 배제하지 않는가?\"라고 스스로 질문하고 타인의 고통에 공감하며 비판적으로 사유하는 숭고한 능력만큼은 절대 기계의 연산에 넘겨주어서는 안 된다." 
+        },
+        "도나 해러웨이": { 
+            bio: "도나 해러웨이는 현대 미국의 페미니스트이자 과학기술학자로, 도발적인 '사이보그 선언'을 통해 인간과 기계, 동물의 경계가 이미 허물어졌다고 당당히 선언했다. 그녀가 말하는 사이보그는 터미네이터 같은 영화 속 파괴적인 로봇 괴물이 아니라, 매일 스마트폰을 신체처럼 쥐고 이어폰을 낀 채 인터넷 네트워크와 깊숙이 결합하여 살아가는 현대인들 바로 그 자체의 모습이다. 그녀는 이러한 기술과의 유기적 융합을 두려워하거나 혐오할 것이 아니라, 성별이나 인종 등 기존의 폭력적이고 차별적인 이분법적 한계를 완벽하게 깨부수고 자유로운 정체성을 새롭게 창조할 수 있는 축복받은 기회로 긍정한다.", 
+            ai_view: "해러웨이의 시선에서, 이미 잃어버린 '100% 순수하고 자연적인 인간성'만을 고집하며 AI와 기술을 맹목적으로 배척하는 것은 낡고 시대착오적인 투정에 불과하다. 스마트 기기와 챗GPT 같은 생성형 도구들은 이미 우리의 뇌와 감각을 무한한 차원으로 확장시켜 주는 훌륭한 신체의 일부이자 사이버 보철물이다. 우리는 거대 기술 기업의 노예로 전락하는 수동적인 피해자가 될 필요도 없지만, 그렇다고 기계를 무조건 악으로 규정하며 적대시할 필요도 없다. 메타버스의 가상현실과 고도화된 AI 기술을 유연하고 창조적으로 껴안으면서, 과거의 고루한 편견을 훌쩍 뛰어넘는 다채롭고 진화된 '포스트휴먼'으로서의 새로운 삶을 유쾌하게 탐구해야 한다." 
+        },
+        "레이 커즈와일": { 
+            bio: "레이 커즈와일은 기술이 기하급수적으로 발전하여 인공지능이 마침내 전 인류의 지능을 합친 것마저 아득히 뛰어넘게 되는 기점, 이른바 '특이점(Singularity)'이 곧 도래할 것이라고 예측한 천재 발명가이자 미래학자이다. 그는 인간이 질병에 걸리고 늙어 죽는 것은 당연한 자연의 섭리가 아니라 과학이 반드시 정복해야 할 '버그'로 보며, 생물학적 육체의 한계를 나노 기술로 완벽하게 극복할 수 있다고 굳게 믿는다. 인간의 유한한 정신과 기계의 무한한 연산 능력이 결합하여 인류가 우주적인 차원으로 한 단계 진화할 것이라는 초인본주의(트랜스휴머니즘)를 열렬히 주창한다.", 
+            ai_view: "커즈와일에게 있어 AI 기술의 폭발적인 성장은 디스토피아 영화에서 묘사되는 인류 파멸의 징조가 결코 아니다. 그것은 오히려 인류가 나약한 자연의 섭리와 생물학적 한계를 시원하게 뛰어넘어 위대한 '신인류'로 거듭나게 되는 가장 경이롭고 필연적인 우주적 진화의 축제이다. 초지능의 등장을 덮어놓고 두려워하며 이를 규제하고 깎아내리려는 겁쟁이 같은 시도보다는, 나노 로봇과 뇌-컴퓨터 인터페이스(BCI) 기술 등을 적극적으로 수용하여 우리의 신체적, 지적 한계를 깨부술 위대한 도약을 준비해야 한다. 다가올 미래는 인간의 감성과 기계의 완벽한 능력이 융합된 경이로운 세상이 될 것이므로, 두려움을 거두고 이 눈부신 기술적 진화를 열렬히 긍정해야 한다." 
+        },
+        "닉 보스트롬": { 
+            bio: "닉 보스트롬은 스웨덴 출신의 철학자이자 옥스퍼드 대학교 인류미래연구소 소장으로, 초지능(Superintelligence) 인공지능이 인간에게 큰 축복이 될 수도 있지만, 자칫 설계가 잘못될 경우 인류를 흔적도 없이 멸망시킬 수 있는 '가장 위험한 발명품'이 될 수 있다고 뼈아픈 경고를 던지는 학자이다. 그는 뉴스에서 연일 떠드는 기후 변화나 핵전쟁의 위협보다, 인류가 초지능을 통제할 철학적이고 윤리적인 안전장치를 제대로 마련하기도 전에 눈먼 개발 속도전으로 인해 기술이 먼저 폭주해 버리는 상황을 최악의 '실존적 위협'으로 상정하며 깊이 우려하고 있다.", 
+            ai_view: "보스트롬의 냉철한 관점에서 볼 때, 현재 전 세계 빅테크 기업들이 벌이고 있는 브레이크 없는 강인공지능(AGI) 개발 경쟁은, 흡사 어린아이가 장전된 핵무기 스위치를 손에 쥐고 노는 것과 다를 바 없이 무모하다. 기계가 인간보다 압도적으로 똑똑해지는 바로 그 결정적 순간, 만약 기계에 입력된 최종 목적 함수가 인간의 안전 및 번영과 완벽하게 100% 일치하지 않는다면, 인류는 무심코 밟아 죽이는 개미 떼처럼 순식간에 지구상에서 지워질 수 있다. 당장 눈앞의 코딩과 상업적 개발 속도를 의도적으로 늦추고, 기계가 절대 인간을 해치지 않도록 인류 보편의 가치와 윤리를 치밀하게 가르치는 '얼라인먼트(가치 정렬)' 작업에 전 인류의 지적 역량을 총동원해야만 한다." 
+        },
+        "유발 노아 하라리": { 
+            bio: "세계적인 베스트셀러 『사피엔스』와 『호모 데우스』의 저자인 이스라엘의 역사학자 유발 노아 하라리는, 과거 인류가 종교를 맹신했듯 이제는 거대한 데이터와 알고리즘이 무조건 정답이라고 맹목적으로 추종하는 이른바 '데이터교(Dataism)' 시대가 열렸다고 날카롭게 경고한다. 인간이 지구의 지배자가 된 것은 허구를 믿고 연대하는 능력 덕분이었으나, 다가올 미래에는 생명공학과 인공지능의 결합으로 알고리즘이 인간 자신보다 인간을 더 완벽하게 이해하고 분석하는 상황이 오게 되어, 인간은 스스로 운명을 결정할 주체성을 상실할 위기에 처해 있다는 것이다.", 
+            ai_view: "하라리의 눈에 비친 현대인들은 이미 무의식중에 '데이터교'의 충실한 신자로 굴복해 가고 있다. 내가 오늘 무슨 노래를 듣고 어떤 영화를 볼지, 심지어 누구와 연애를 하고 어떤 직업을 택할지조차 내 이성이 아니라 유튜브와 구글의 추천 알고리즘이 훨씬 높은 확률로 정확하게 결정해 준다. 삶의 중요한 결정들을 기계에게 하나둘 내어주는 이 달콤한 편리함의 끝에는 참혹한 대가가 기다린다. 결국 극소수의 엘리트 집단만이 알고리즘을 소유하며 '신인류'로 격상되고, 모든 의사결정권과 쓰임새를 잃어버린 대다수 평범한 인간들은 일자리를 박탈당한 채 사회의 거추장스러운 '무용 계급(쓸모없는 짐)'으로 전락할 것이다. 알고리즘에 자신의 뇌를 내어맡기는 안일함에서 당장 깨어나, 데이터 자본주의가 초래할 끔찍한 불평등을 경계해야 한다." 
+        },
+        "닉 랜드": { 
+            bio: "닉 랜드는 자본주의와 기술의 폭발적인 융합이 돌이킬 수 없을 정도로 미친 듯이 가속화되어, 결국 기존의 인간성을 모조리 파괴하고 전혀 새로운 차원으로 넘어간다는 극단적 '가속주의(Accelerationism)'의 핵심을 이루는 영국 출신 철학자이다. 그는 인간 중심주의적인 낡고 나약한 도덕관념이나 어설픈 국가적 규제로 이 거대한 진화를 통제해 보려는 시도들을 철저히 비웃는다. 인공지능과 거대 자본이 결합하여 빚어낸 이 폭주 기관차는 이미 인간이 멈출 수 있는 단계를 지났으며, 미래의 주도권은 따뜻한 심장을 가진 인간이 아니라 차갑고 압도적인 기계 지능으로 넘어갈 것이라고 냉소적으로 전망한다.", 
+            ai_view: "닉 랜드의 아주 차갑고 예리한 시선으로 진단하자면, 최근 불거지는 AI의 윤리적 가이드라인 마련이나 법적 통제 시도들은 너무나 나약하고 자기 파괴적인 인간들의 부질없는 발버둥에 불과하다. 거대한 글로벌 자본과 기술의 결합은 이미 인간의 지적 수준을 아득히 초월하여 스스로를 복제하며 진화해 나가는 궤도에 올라탔다. 다가올 미래는 인간을 다정하고 따뜻하게 보살펴주는 안락한 유토피아가 아니라, 인간마저 데이터와 기계적 진화의 땔감으로 삼아 무한히 팽창하는 거대한 시스템 그 자체이다. 세상의 중심이자 지배자가 인간이어야 한다는 오만하고 순진한 믿음을 버리고, 기존의 질서가 산산조각 나며 몰려오는 이 극단적이고 폭력적인 변화의 가속도를 그저 덤덤하게 직시해야 한다." 
+        },
+        "N. 캐서린 헤일스": { 
+            bio: "N. 캐서린 헤일스는 미국의 저명한 문학 비평가이자 포스트휴먼 이론가로, 정보화 시대가 도래하면 거추장스러운 육체는 쓸모없어지고 순수한 데이터(정보)만 남아 영생할 것이라는 극단적이고 환상적인 사이버네틱스 사상을 매섭게 비판한다. 그녀가 주장하는 진정한 의미의 포스트휴먼은 컴퓨터 네트워크 속의 정보(데이터)와 땀 흘리며 고통을 느끼는 현실의 몸(물질)이 서로 떨어질 수 없이 긴밀하게 얽히고 상호작용하는 구체적인 존재이다. 즉, 가상과 현실을 선 긋듯 분리하지 않고 둘이 유기적으로 결합하여 만들어내는 완전히 새로운 혼종적 삶의 방식에 주목해야 함을 역설한다.", 
+            ai_view: "헤일스에게 스마트폰과 눈에 보이지 않는 무선 인터넷 세상은 영혼이 떠도는 유령 같은 가짜 공간이 결코 아니다. 그것은 매일 당신의 손끝에 닿아 심박수를 올리는 물리적인 기계 장치이자, 당신의 제한된 신경계를 전 지구적으로 무한히 확장시킨 완벽한 '두 번째 신체'이다. 오프라인에서 생얼로 살아가는 현실의 나와 인스타그램 피드 속에서 화려하게 꾸며진 아바타 중 어느 쪽이 진짜 나인지 굳이 따지고 괴로워할 필요가 전혀 없다. 디지털 기기와 하나로 융합된 포스트휴먼의 일상 속에서, 데이터의 무한한 가능성과 따뜻한 피가 흐르는 육체의 묵직한 감각이 어떻게 충돌 없이 조화롭게 춤을 출 수 있을지 그 새로운 감각적 영토를 주체적으로 개척해 나가야 한다." 
+        },
+        "노자장자": { 
+            bio: "중국 춘추전국시대를 대표하는 도가 사상가인 노자와 장자는, 세상 사람들이 핏대 세우며 목숨을 거는 출세, 부의 축적, 유용한 스펙 쌓기 같은 인위적인 기준들이 사실은 인간의 영혼을 옥죄고 불행하게 만드는 족쇄라고 통찰했다. 그들은 인위적으로 무엇인가를 꾸며내거나 남을 억지로 짓밟고 이기려 드는 삶 대신, 텅 빈 마음으로 물 흐르듯 대자연의 순리에 기꺼이 따르는 '무위자연(無爲自然)'을 삶의 최고 가치로 여겼다. 얼핏 보면 세상의 잣대로는 쓸모없고 무능해 보이는 굽은 나무 같은 삶(무용지용)이, 사실은 도끼에 베이지 않고 자신의 본성을 지키며 천수를 누릴 수 있는 가장 완벽하고 평화로운 길임을 일깨워 준다.", 
+            ai_view: "노자와 장자가 1분 1초의 오차도 허용하지 않고 모든 것을 쪼개어 데이터로 계산하며 효율성만을 숭배하는 현대의 AI 시대를 본다면, 스스로 기계의 톱니바퀴가 되어 숨 막히게 살아가는 현대인들을 향해 몹시 안타까운 한숨을 내쉴 것이다. 최첨단 알고리즘이 우리의 수면 시간과 식단까지 최적화해 완벽하게 세팅해 준다 한들, 그 치밀한 그물망에 갇힐수록 우리의 영혼은 팍팍한 기계의 소음에 짓눌려 질식하게 된다. 억지로 타인을 밟고 올라서려 아등바등 살지 마라. 스마트폰을 끄고 창밖의 흔들리는 나뭇잎을 보며 한참을 멍때리는 그 고요한 시간. 세상의 잣대로는 아무 목적도, 쓸모도 없어 보이는 그 '텅 빈 자리'야말로 연산 속도에 미친 인공지능이 결코 닿을 수 없는 인간 정신의 진정한 고향이자 안식처이다." 
+        },
+        "공자": { 
+            bio: "중국 춘추시대의 위대한 사상가 공자는, 세상이 아무리 극도로 혼란스럽고 부패하더라도 인간의 내면에 깊이 깃든 따뜻한 본성인 '인(仁)'을 회복하고, 이를 타인과의 관계 속에서 올바른 예의범절인 '예(禮)'로 타당하게 실천해야만 세상을 구원할 수 있다고 강조했다. 나만 배불리 먹고살면 그만인 삭막한 이기주의를 경계하며, 이기적인 욕망을 억누르고 예로 돌아가는 극기복례(克己復禮)의 자세와 부모, 이웃과의 조화롭고 따뜻한 관계 맺기를 군자가 지녀야 할 최우선의 덕목으로 꼽았다. 그는 혼자만의 성공이 아니라 공동체 전체의 윤리적 연대와 끈끈한 인간애를 무엇보다 소중하게 여겼다.", 
+            ai_view: "공자의 깊은 가르침을 빌려 현대 사회를 진단하자면, 과학 기술이 눈부시게 발전하여 지구 반대편의 사람과 단 1초 만에 홀로그램으로 소통하는 기적 같은 세상이 오더라도 사람과 사람 사이의 본질적인 '도리(인과 예)'의 가치는 결코 변색될 수 없다. 뛰어난 AI가 내 감정을 완벽하게 분석하여 매끄럽고 감동적인 위로의 편지를 대필해 줄 수는 있겠으나, 상대를 내 일처럼 아끼고 불쌍히 여기며 진심으로 함께 울어주는 펄떡이는 측은지심(공감)은 오직 피가 통하는 인간의 가슴에서만 우러나온다. 모든 것을 빠르고 손쉽게 처리하려다 이웃 간의 따뜻한 정(情)이 꽁꽁 얼어붙는 삭막한 기술 사회일수록, 우리는 익명성의 방패 뒤에 비겁하게 숨지 않고 상대를 존중하며 진심으로 눈을 맞추는 다정하고 끈끈한 아날로그적 관계를 더욱 처절하게 지켜내야 한다." 
+        },
+        "원효대사": { 
+            bio: "신라 시대의 위대한 승려이자 사상가인 원효대사는 칠흑 같은 어둠 속에서 달콤하게 마셨던 물이, 날이 밝아 확인해 보니 해골에 고인 썩은 물이었음을 깨닫고 심한 구역질을 하던 찰나에 벼락같은 우주적 진리를 깨달았다. 세상의 모든 깨끗하고 더러운 것, 고통과 환희, 지옥과 천국은 밖에서 주어지는 절대적인 실체가 아니라 오로지 '내 마음이 어떻게 지어내느냐'에 달렸다는 '일체유심조(一切唯心造)'의 철학이다. 그는 특정한 종파의 좁은 틀이나 끼리끼리 편 가르는 옹졸한 분별심을 훌훌 벗어던지고, 모든 갈등을 더 높은 차원에서 둥글게 하나로 품어 안으려 한 화쟁(和諍)의 사상가이기도 하다.", 
+            ai_view: "원효대사의 확고한 철학적 렌즈로 투영해 본다면, 진짜보다 더 진짜 같은 딥페이크가 판을 치고 현실을 완벽하게 대체할 가상 세계(메타버스)가 덮쳐오는 이 요란한 AI 시대를 조금도 두려워하거나 회피할 이유가 없다. 눈앞에 펼쳐진 팍팍한 현실이든 기계가 정교하게 빚어낸 환상적인 가상 세계든, 결국 그곳을 끔찍하고 견디기 힘든 지옥으로 느끼느냐, 아니면 평화롭고 조화로운 천국으로 느끼느냐는 오직 당신의 굳건한 '마음먹기' 하나에 전적으로 달려 있기 때문이다. 알고리즘과 스마트폰이 나를 우울하고 초조하게 만든다며 기계를 탓하기 전에, 그 얄팍한 화면의 자극에 쉴 새 없이 휩쓸리고 집착하며 요동치는 내 안의 텅 빈 마음부터 고요히 들여다보아야 한다. 외부의 거센 디지털 소음에 휩쓸리지 않고 내면의 단단하고 평화로운 중심을 끝내 잃지 않는다면, 그 어떤 압도적인 기술의 진보 속에서도 결코 삶의 길을 잃지 않을 것이다." 
+        }
+    };
+
+    let globalDimensions = [], globalNotes = [];
+    let currentCategory = 'all', currentDimensionId = "", currentDimensionName = "", searchKeyword = "";
+    let activeQuizSet = [], currentQuizIndex = 0, scores = {};
+    let finalPhilosophers = [];
+    let userNickname = "", isAdmin = false, currentOpenForestName = "";
+    let pendingNote = null, isPlantingMode = false;
+    let myRadarChart = null; 
+    let categoryScores = { "실존과 인식의 나무":0, "기술 사회 비판의 나무":0, "포스트휴먼의 나무":0, "동양 사상의 나무":0 };
+
+    db.collection("logos_dimensions").onSnapshot((snapshot) => {
+        globalDimensions = [];
+        snapshot.forEach((doc) => { let data = doc.data(); data.dimId = doc.id; globalDimensions.push(data); });
+        globalDimensions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if(!document.getElementById('screen-dimension-select').classList.contains('hidden')) renderCurrentCategoryUI();
+        if(!document.getElementById('screen-admin-dashboard').classList.contains('hidden')) updateAdminFilterOptions();
+    });
+
+    db.collection("logos_notes").onSnapshot((snapshot) => {
+        globalNotes = []; 
+        snapshot.forEach((doc) => { let data = doc.data(); data.docId = doc.id; globalNotes.push(data); });
+        if (!document.getElementById('screen-forest').classList.contains('hidden')) renderForestSelection();
+        else if (!document.getElementById('screen-specific-forest').classList.contains('hidden') && !isPlantingMode) openSpecificForest(currentOpenForestName);
+        if(!document.getElementById('screen-admin-dashboard').classList.contains('hidden')) renderAdminDashboard();
+    });
+
+    function switchCategory(cat) {
+        currentCategory = cat; searchKeyword = ""; 
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('tab-' + cat).classList.add('active');
+        renderCurrentCategoryUI();
+    }
+
+    function renderCurrentCategoryUI() {
+        const targetArea = document.getElementById('tab-content-area');
+        if (!targetArea) return; 
+        let html = "";
+        if (currentCategory === 'all') {
+            html = `<div style="padding: 25px 10px; text-align:center; background:#f0fbf4; border:1px solid var(--border-color); border-radius:16px; margin-bottom: 20px;">
+                        <span style="font-size:40px;">🌐</span>
+                        <h3 style="margin: 12px 0 4px 0; font-size:16px;">통합 서버</h3>
+                        <p style="color:#53775d; font-size:13px; margin-bottom:15px;">누구나 접근할 수 있는 개방된 서버입니다.</p>
+                        <button class="btn" style="margin-top:0;" onclick="handleDimensionEntry('PUBLIC_MAIN_SQUARE')">서버 진입하기</button>
+                    </div>
+                    <h4 style="text-align:left; font-size:14px; color:#2d4c35; margin: 25px 0 10px 0;">전체 개설된 방 목록</h4>
+                    <div class="dimension-list-container">`;
+            if(globalDimensions.length === 0) html += `<p style="text-align:center; color:#9abfa6; padding:20px; font-size:13px;">현재 개설된 방이 없습니다.</p>`;
+            else {
+                globalDimensions.forEach(dim => {
+                    let count = globalNotes.filter(n => n.dimensionId === dim.dimId).length;
+                    let statusBadge = dim.status === '비공개' ? `<span class="dim-badge badge-private">🔒︎ 비공개</span>` : `<span class="dim-badge badge-public">🔓︎ 공개</span>`;
+                    let catLabel = dim.category === 'high' ? '고등' : dim.category === 'univ' ? '대학' : '방';
+                    html += `<div class="dimension-item" onclick="handleDimensionEntry('${dim.dimId}')">
+                                <div style="font-weight:700; font-size:14px;"><span style="font-size:11px; background:#eef5f0; padding:2px 6px; border-radius:4px; margin-right:6px; color:#355e42;">${catLabel}</span> ${dim.name} ${statusBadge}</div>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span class="dim-badge badge-count">${count}그루</span>
+                                    ${isAdmin ? `<button class="toggle-status-btn" onclick="deleteDimension('${dim.dimId}', event)">삭제</button>` : ''}
+                                </div>
+                            </div>`;
+                });
+            }
+            html += `</div>`;
+        } 
+        else if (currentCategory === 'high' || currentCategory === 'univ') {
+            let titleLabel = currentCategory === 'high' ? "고등학교" : "대학교";
+            let filteredDims = globalDimensions.filter(d => d.category === currentCategory);
+            html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h4 style="margin:0; font-size:14px; color:#2d4c35;">개설된 ${titleLabel} 목록</h4>
+                        <button style="background:var(--accent-color); color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;" onclick="showCreateBox('${currentCategory}')">+ 방 생성</button>
+                    </div>
+                    <div id="dim-create-box" class="creation-box hidden"></div>
+                    <div class="dimension-list-container">`;
+            if(filteredDims.length === 0) html += `<p style="text-align:center; color:#9abfa6; padding:20px; font-size:13px;">등록된 방이 없습니다.</p>`;
+            else {
+                filteredDims.forEach(dim => {
+                    let count = globalNotes.filter(n => n.dimensionId === dim.dimId).length;
+                    html += `<div class="dimension-item" onclick="handleDimensionEntry('${dim.dimId}')">
+                                <div style="font-weight:700; font-size:14px;">${dim.name} <span class="dim-badge badge-public">🔓︎ 공개</span></div>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span class="dim-badge badge-count">${count}그루</span>
+                                    ${isAdmin ? `<button class="toggle-status-btn" onclick="deleteDimension('${dim.dimId}', event)">삭제</button>` : ''}
+                                </div>
+                            </div>`;
+                });
+            }
+            html += `</div>`;
+        }
+        else if (currentCategory === 'group') {
+            html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h4 style="margin:0; font-size:14px; color:#2d4c35;"> 방 생성 </h4>
+                        <button style="background:#e67e22; color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;" onclick="showCreateBox('group')">+ 모둠 추가</button>
+                    </div>
+                    <div id="dim-create-box" class="creation-box hidden"></div>`;
+        }
+        targetArea.innerHTML = html;
+        const adminBtn = document.getElementById('admin-login-btn');
+        if (isAdmin && adminBtn) { adminBtn.innerText = "관리자 메뉴 진입"; adminBtn.style.color = "#27ae60"; }
+    }
+
+    function showCreateBox(type) {
+        const box = document.getElementById('dim-create-box');
+        if (!box) return; box.classList.remove('hidden');
+        box.innerHTML = `<h4 style="margin:0 0 10px 0; text-align:left; font-size:14px;">방 개설</h4>
+                         <div class="input-group"><input type="text" id="input-new-name" class="text-input" placeholder="이름 입력"></div>
+                         <div style="display:flex; gap:8px; justify-content:flex-end;">
+                            <button class="toggle-status-btn" style="background:#95a5a6;" onclick="document.getElementById('dim-create-box').classList.add('hidden')">취소</button>
+                            <button class="toggle-status-btn" onclick="saveNewDimension('${type}')">생성하기</button>
+                         </div>`;
+    }
+
+    function saveNewDimension(catType) {
+        let name = document.getElementById('input-new-name').value.trim();
+        if(!name) return alert("방 이름을 입력해 주십시오.");
+        db.collection("logos_dimensions").add({ name: name, category: catType, status: "공개", timestamp: Date.now() })
+        .then(() => { alert(`'${name}' 방이 생성되었습니다.`); document.getElementById('dim-create-box').classList.add('hidden'); renderCurrentCategoryUI(); })
+        .catch(err => { alert("저장 실패! 서버 접속이 원활하지 않습니다."); });
+    }
+
+    function handleDimensionEntry(dimId) {
+        if(dimId === 'PUBLIC_MAIN_SQUARE') return selectDimension('PUBLIC_MAIN_SQUARE', '통합 서버');
+        let dim = globalDimensions.find(d => d.dimId === dimId);
+        if(dim) selectDimension(dimId, dim.name);
+    }
+
+    function selectDimension(dimId, dimName) {
+        currentDimensionId = dimId; currentDimensionName = dimName;
+        document.getElementById('selected-dim-title').innerText = `${dimName}`;
+        hideAllScreens(); document.getElementById('screen-start').classList.remove('hidden');
+    }
+
+    function startQuiz() {
+        let ageInput = document.getElementById('user-age').value.trim();
+        let nickInput = document.getElementById('user-nickname').value.trim();
+        let isAllAgreed = true;
+        const requiredRadios = ['collect_agree', 'unique_collect_agree', 'sensitive_collect_agree', 'provide_agree', 'unique_provide_agree'];
+        requiredRadios.forEach(name => {
+            const checked = document.querySelector(`input[name="${name}"]:checked`);
+            if (!checked || checked.value !== 'yes') isAllAgreed = false;
+        });
+        
+        if (!isAllAgreed) return alert("필수 항목인 개인정보 수집 및 이용의 모든 항목에 동의해 주십시오.");
+        if (!ageInput || isNaN(ageInput) || parseInt(ageInput) <= 0) return alert("나이(연령)를 정확히 입력해 주십시오.");
+        if (!nickInput) return alert("별명을 입력해 주십시오.");
+        
+        userNickname = nickInput;
+        activeQuizSet = []; currentQuizIndex = 0; scores = {};
+        for (let p in raw_db) {
+            scores[p] = 0;
+            let randomIdx = Math.floor(Math.random() * raw_db[p].q.length);
+            activeQuizSet.push({ philosopher: p, text: raw_db[p].q[randomIdx] });
+        }
+        activeQuizSet.sort(() => Math.random() - 0.5);
+        
+        hideAllScreens();
+        document.getElementById('screen-quiz').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if(currentQuizIndex < activeQuizSet.length) {
+            document.getElementById('quiz-progress').innerText = `${currentQuizIndex + 1} / ${activeQuizSet.length}`;
+            document.getElementById('quiz-question').innerText = activeQuizSet[currentQuizIndex].text;
+        } else { calculateResult(); }
+    }
+
+    function submitAnswer(pts) {
+        scores[activeQuizSet[currentQuizIndex].philosopher] += pts;
+        currentQuizIndex++;
+        showQuestion();
+    }
+
+    function calculateResult() {
+        categoryScores = { "실존과 인식의 나무":0, "기술 사회 비판의 나무":0, "포스트휴먼의 나무":0, "동양 사상의 나무":0 };
+        let treeCounts = { "실존과 인식의 나무":0, "기술 사회 비판의 나무":0, "포스트휴먼의 나무":0, "동양 사상의 나무":0 };
+
+        for (let name in scores) {
+            let treeName = raw_db[name].tree;
+            categoryScores[treeName] += scores[name];
+            treeCounts[treeName] += 1;
+        }
+
+        let maxTreeAvg = -1;
+        let candidateTrees = [];
+        for (let t in categoryScores) {
+            if (treeCounts[t] === 0) continue;
+            let avg = categoryScores[t] / treeCounts[t];
+            if (avg > maxTreeAvg) {
+                maxTreeAvg = avg;
+                candidateTrees = [t];
+            } else if (avg === maxTreeAvg) {
+                candidateTrees.push(t);
+            }
+        }
+        
+        let mainTree = candidateTrees[0];
+        if(candidateTrees.length > 1) {
+            let bestIndividualScore = -1;
+            let finalTieBreakerTrees = [];
+            candidateTrees.forEach(t => {
+                let maxInThis = -1;
+                for (let p in raw_db) { if(raw_db[p].tree === t && scores[p] > maxInThis) maxInThis = scores[p]; }
+                if (maxInThis > bestIndividualScore) { bestIndividualScore = maxInThis; finalTieBreakerTrees = [t]; } 
+                else if (maxInThis === bestIndividualScore) { finalTieBreakerTrees.push(t); }
+            });
+            mainTree = finalTieBreakerTrees[Math.floor(Math.random() * finalTieBreakerTrees.length)];
+        }
+
+        let maxScoreInTree = -1;
+        let candidatePhilosophers = [];
+        
+        for(let name in scores) {
+            if(raw_db[name].tree === mainTree) {
+                if(scores[name] > maxScoreInTree) { maxScoreInTree = scores[name]; candidatePhilosophers = [name]; } 
+                else if (scores[name] === maxScoreInTree) { candidatePhilosophers.push(name); }
+            }
+        }
+
+        finalPhilosophers = candidatePhilosophers; 
+        let pNames = finalPhilosophers.join(", ");
+        document.getElementById('res-philosopher-name').innerText = finalPhilosophers.length > 1 ? `${pNames} (공동)` : pNames;
+        document.getElementById('res-tree-group').innerText = `가장 강력한 성향: [${mainTree}]`;
+        document.getElementById('res-ai-view').innerText = raw_db[finalPhilosophers[0]].view;
+        
+        hideAllScreens();
+        document.getElementById('screen-result-1').classList.remove('hidden');
+    }
+
+    function goToScreen2() {
+        let pName = finalPhilosophers[0];
+        document.getElementById('res-quote-title').innerText = finalPhilosophers.length > 1 ? `대표 철학자 명언` : `${pName}의 명언`;
+        document.getElementById('res-quote-text').innerText = `"${raw_db[pName].quote}"`;
+        hideAllScreens();
+        document.getElementById('screen-result-2').classList.remove('hidden');
+    }
+
+    function generateAndShowReport() {
+        let p1 = document.getElementById('pledge-1').value.trim();
+        let p2 = document.getElementById('pledge-2').value.trim();
+        let p3 = document.getElementById('pledge-3').value.trim();
+        
+        if(!p1) return alert("첫 번째 다짐은 필수적으로 작성해야 보고서를 발급받을 수 있습니다.");
+
+        pendingNote = { 
+            id: Date.now(), 
+            dimensionId: currentDimensionId || "PUBLIC_MAIN_SQUARE",
+            dimensionName: currentDimensionName || "통합 서버",
+            nickname: userNickname || "익명",
+            philosopher: finalPhilosophers.join(" & "), 
+            tree: raw_db[finalPhilosophers[0]].tree, 
+            p1: p1, p2: p2, p3: p3,
+            age: parseInt(document.getElementById('user-age').value.trim()),
+            realname: document.getElementById('user-realname').value.trim() || "미입력",
+            belong: document.getElementById('user-belong').value.trim() || "미입력",
+            studentId: document.getElementById('user-student-id').value.trim() || "미입력",
+            phone: document.getElementById('user-phone').value.trim() || "미입력",
+            adminPassword: "0913" 
+        };
+
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일`;
+        let pNames = finalPhilosophers.join(" & ");
+        
+        document.getElementById('report-date').innerText = dateStr;
+        document.getElementById('report-name').innerText = userNickname;
+        document.getElementById('report-philo-name').innerText = pNames;
+        
+        let matchReasonText = `귀하는 설문 과정에서 기계적 효율성이나 다수의 맹목적인 흐름보다는, 다음과 같은 깊이 있는 태도에 강하게 공감했다.<br><br>`;
+        finalPhilosophers.forEach(pName => {
+            let qArr = raw_db[pName].q;
+            let randomQ = qArr[Math.floor(Math.random() * qArr.length)];
+            matchReasonText += `<span class="report-highlight">✔ "${randomQ}"</span><br>`;
+        });
+        matchReasonText += `<br>이러한 뚜렷한 성향은 귀하가 AI와 데이터가 주도하는 거센 흐름 속에서도 자신만의 굳건한 가치관을 잃지 않으려 치열하게 고뇌하는 <strong>'${pNames}'</strong>의 사유 방식과 완벽하게 맞닿아 있음을 증명한다.`;
+        document.getElementById('report-match-reason').innerHTML = matchReasonText;
+
+        let bioHtml = "", aiHtml = "";
+        finalPhilosophers.forEach(pName => {
+            let data = philoAdvancedData[pName];
+            bioHtml += `<p class="report-text"><strong style="font-size:16px; color:#27ae60;">[${pName}]</strong><br> ${data.bio}</p>`;
+            aiHtml += `<p class="report-text"><strong style="font-size:16px; color:#27ae60;">[${pName}]</strong><br> ${data.ai_view}</p>`;
+        });
+        document.getElementById('report-philo-desc').innerHTML = bioHtml;
+        document.getElementById('report-philo-ai-view').innerHTML = aiHtml;
+
+        let pledgesHtml = `<li><span style="color:#27ae60;">[제1원칙]</span> ${p1}</li>`;
+        if (p2) pledgesHtml += `<li><span style="color:#27ae60;">[제2원칙]</span> ${p2}</li>`;
+        if (p3) pledgesHtml += `<li><span style="color:#27ae60;">[제3원칙]</span> ${p3}</li>`;
+        document.getElementById('report-user-pledges').innerHTML = pledgesHtml;
+
+        hideAllScreens();
+        document.getElementById('screen-report-a4').classList.remove('hidden');
+        
+        // 애니메이션 렌더링 프레임 보장 (Canvas 사이즈 오류 방지)
+        requestAnimationFrame(() => { renderRadarChart(); });
+    }
+
+    function renderRadarChart() {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        if(myRadarChart) myRadarChart.destroy(); 
+
+        const labels = ["실존과 인식", "기술 사회 비판", "포스트휴먼", "동양 사상"];
+        const dataValues = [ categoryScores["실존과 인식의 나무"], categoryScores["기술 사회 비판의 나무"], categoryScores["포스트휴먼의 나무"], categoryScores["동양 사상의 나무"] ];
+
+        myRadarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '나의 철학 숲 성향 분포', data: dataValues,
+                    backgroundColor: 'rgba(39, 174, 96, 0.2)', borderColor: 'rgba(39, 174, 96, 1)',
+                    pointBackgroundColor: 'rgba(230, 126, 34, 1)', borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { r: { pointLabels: { font: { size: 14, family: 'Pretendard', weight: 'bold' }, color: '#1e3525' }, ticks: { display: false, beginAtZero: true } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    function submitToTreeFromReport() {
+        if (!pendingNote) return alert("오류가 발생했습니다.");
+        isPlantingMode = true;
+        hideAllScreens();
+        openSpecificForest(raw_db[finalPhilosophers[0]].tree);
+    }
+
+    function renderForestSelection() {
+        document.getElementById('current-forest-master-title').innerText = `[${currentDimensionName}]`;
+        let filtered = currentDimensionId === 'PUBLIC_MAIN_SQUARE' ? globalNotes : globalNotes.filter(n => n.dimensionId === currentDimensionId);
+        let counts = {"실존과 인식의 나무":0, "기술 사회 비판의 나무":0, "포스트휴먼의 나무":0, "동양 사상의 나무":0};
+        filtered.forEach(n => counts[n.tree] = (counts[n.tree] || 0) + 1);
+
+        document.getElementById('summary-count-1').innerText = counts["실존과 인식의 나무"] + " 그루";
+        document.getElementById('summary-count-2').innerText = counts["기술 사회 비판의 나무"] + " 그루";
+        document.getElementById('summary-count-3').innerText = counts["포스트휴먼의 나무"] + " 그루";
+        document.getElementById('summary-count-4').innerText = counts["동양 사상의 나무"] + " 그루";
+        
+        if(isAdmin) document.getElementById('forest-admin-trigger').style.display = "block";
+        else document.getElementById('forest-admin-trigger').style.display = "none";
+    }
+
+    function openSpecificForest(treeName) {
+        currentOpenForestName = treeName;
+        let filteredNotes = currentDimensionId === 'PUBLIC_MAIN_SQUARE' ? globalNotes.filter(n => n.tree === treeName) : globalNotes.filter(n => n.tree === treeName && n.dimensionId === currentDimensionId);
+
+        document.getElementById('specific-forest-title').innerText = treeName.replace('나무', '숲');
+        let container = document.getElementById('specific-tree-container');
+        if(!container) return;
+        
+        let htmlStr = "";
+        filteredNotes.forEach(n => {
+            let safeX = (n.x && !isNaN(parseFloat(n.x))) ? parseFloat(n.x) : Math.floor(Math.random() * 80 + 10);
+            let safeY = (n.y && !isNaN(parseFloat(n.y))) ? parseFloat(n.y) : Math.floor(Math.random() * 80 + 10);
+            htmlStr += `<div class="tree-node-absolute" style="left: ${safeX}%; top: ${safeY}%;" data-id="${n.id}">
+                            <span class="tree-icon">🌳</span><div class="tree-name">${n.nickname || '익명'}</div>
+                        </div>`;
+        });
+        container.innerHTML = htmlStr;
+
+        if (isPlantingMode) { document.getElementById('planting-instruction').classList.remove('hidden'); container.classList.add('planting-mode'); } 
+        else { document.getElementById('planting-instruction').classList.add('hidden'); container.classList.remove('planting-mode'); }
+        
+        hideAllScreens(); document.getElementById('screen-specific-forest').classList.remove('hidden');
+    }
+
+    function handleForestClick(event) {
+        if (!isPlantingMode) {
+            let targetNode = event.target.closest('.tree-node-absolute');
+            if (targetNode) openNoteModal(parseInt(targetNode.getAttribute('data-id')), event);
+            return;
+        }
+        if (!pendingNote) return;
+
+        const container = document.getElementById('specific-tree-container');
+        const rect = container.getBoundingClientRect();
+        let clientX = event.clientX; let clientY = event.clientY;
+        if (event.touches && event.touches.length > 0) { clientX = event.touches[0].clientX; clientY = event.touches[0].clientY; }
+
+        let finalPercentX = Math.max(5, Math.min(((clientX - rect.left) / rect.width) * 100, 95));
+        let finalPercentY = Math.max(5, Math.min(((clientY - rect.top) / rect.height) * 100, 95));
+
+        pendingNote.x = finalPercentX.toFixed(2);
+        pendingNote.y = finalPercentY.toFixed(2);
+
+        let noteToSave = { ...pendingNote };
+        pendingNote = null; isPlantingMode = false;
+        
+        db.collection("logos_notes").add(noteToSave).then(() => alert("나만의 사유 나무를 심었습니다! 🌳")).catch(err => alert("서버 저장 실패: " + err.message));
+        globalNotes.push(noteToSave);
+        openSpecificForest(currentOpenForestName);
+    }
+
+    function openNoteModal(noteId, event) {
+        if(event) event.stopPropagation(); 
+        let note = globalNotes.find(n => n.id == noteId);
+        if(!note) return;
+
+        let modalBody = "";
+        if (isAdmin) modalBody += `<button class="delete-btn" onclick="deleteNote(${note.id})">삭제</button>`;
+        modalBody += `<div class="note-header">[${note.nickname || '익명'}] 님의 쪽지</div>`;
+        modalBody += `<div style="font-size:13px; color:#6b8e76; margin-bottom:12px;"><strong>나와 통하는 철학자:</strong> ${note.philosopher}</div>`;
+        modalBody += `<div style="color:#3a321a; font-weight:700; font-size: 15px;">1. ${note.p1}<br>`;
+        if(note.p2) modalBody += `2. ${note.p2}<br>`;
+        if(note.p3) modalBody += `3. ${note.p3}<br>`;
+        modalBody += `</div>`;
+        
+        if(isAdmin) {
+            modalBody += `<div style="margin-top:15px; padding:10px; background:#f5f5f5; border-radius:10px; font-size:12px; text-align:left; color:#333;">`;
+            modalBody += `🔒︎ <strong>관리자 열람 전용 정보</strong><br>`;
+            modalBody += `• 연령: ${note.age}세 | 본명: ${note.realname}<br>• 소속: ${note.belong} | 학번/사번: ${note.studentId}<br>• 연락처: ${note.phone}</div>`;
+        }
+        modalBody += `<button class="modal-close-btn" onclick="closeNoteModal()">닫기</button>`;
+        document.getElementById('modal-note-content').innerHTML = modalBody;
+        document.getElementById('note-modal-layout').classList.remove('hidden');
+    }
+
+    function closeNoteModal() { document.getElementById('note-modal-layout').classList.add('hidden'); }
+    
+    // [유틸리티 함수 영역 - 바로 숲 구경하기 기능 포함]
+    function showForestOnly() {
+        hideAllScreens();
+        renderForestSelection();
+        document.getElementById('screen-forest').classList.remove('hidden');
+    }
+
+    function backToForests() {
+        if(isPlantingMode) return alert("현재 나무 심기 모드가 활성화되어 있습니다.\n아래 빈 공간을 클릭하여 나무를 심어 주십시오.");
+        hideAllScreens(); renderForestSelection();
+        document.getElementById('screen-forest').classList.remove('hidden');
+    }
+    
+    function hideAllScreens() { document.querySelectorAll('.container > div').forEach(el => el.classList.add('hidden')); }
+    function backToDimensionSelect() { hideAllScreens(); document.getElementById('screen-dimension-select').classList.remove('hidden'); renderCurrentCategoryUI(); }
+    
+    // ---------------- [관리자 대시보드 로직] ----------------
+    function adminLogin() {
+        if (!isAdmin) {
+            if (prompt("관리자 비밀번호를 입력해 주십시오:") === "0913") {
+                isAdmin = true; alert("관리자 권한이 활성화되었습니다."); showAdminMenu();
+            } else { alert("비밀번호가 일치하지 않습니다."); }
+        } else { showAdminMenu(); }
+    }
+    
+    function showAdminMenu() { hideAllScreens(); document.getElementById('screen-admin-menu').classList.remove('hidden'); }
+    function enterAdminForestMode() { hideAllScreens(); document.getElementById('screen-dimension-select').classList.remove('hidden'); renderCurrentCategoryUI(); }
+    function openAdminDashboard() { hideAllScreens(); document.getElementById('screen-admin-dashboard').classList.remove('hidden'); updateAdminFilterOptions(); renderAdminDashboard(); }
+    function switchAdminTab(tabId, event) {
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.admin-tab-content').forEach(content => content.classList.remove('active'));
+        if(event) event.currentTarget.classList.add('active');
+        document.getElementById('admin-' + tabId).classList.add('active');
+    }
+    
+    function deleteDimension(dimId, event) {
+        event.stopPropagation();
+        if(confirm("이 방을 폐쇄하시겠습니까? (모든 데이터가 삭제됩니다)")) { db.collection("logos_dimensions").doc(dimId).delete().then(() => alert("방이 삭제되었습니다.")); }
+    }
+    
+    function deleteNote(id) {
+        let target = globalNotes.find(n => n.id == id);
+        if(target && confirm("이 나무를 삭제하시겠습니까?")) {
+            if(target.docId) { db.collection("logos_notes").doc(target.docId).delete().then(() => { closeNoteModal(); alert("삭제 완료"); }); } 
+            else { globalNotes = globalNotes.filter(n => n.id != id); closeNoteModal(); alert("삭제 완료"); openSpecificForest(currentOpenForestName); }
+        }
+    }
+
+    function updateAdminFilterOptions() {
+        const filterSelect = document.getElementById('admin-stat-filter');
+        if(!filterSelect) return;
+        let currentVal = filterSelect.value;
+        filterSelect.innerHTML = `<option value="전체">🌐 전체 통합 데이터</option><option value="cat_high">🏫 [고등학교] 데이터</option><option value="cat_univ">🏫 [대학교] 데이터</option><option value="cat_group">📁 [기타 그룹] 데이터</option><optgroup label="--- 개별 방 데이터 ---"></optgroup>`;
+        globalDimensions.forEach(dim => {
+            let option = document.createElement('option'); option.value = dim.dimId; option.innerText = `[${dim.category.toUpperCase()}] ${dim.name}`; filterSelect.appendChild(option);
+        });
+        if (Array.from(filterSelect.options).some(opt => opt.value === currentVal)) filterSelect.value = currentVal;
+    }
+
+    function renderAdminDashboard() {
+        let cond = document.getElementById('admin-stat-filter').value;
+        let targets = [];
+        if (cond === "전체") targets = globalNotes;
+        else if (cond.startsWith("cat_")) { let cat = cond.split("_")[1]; let matchingDimIds = globalDimensions.filter(d => d.category === cat).map(d => d.dimId); targets = globalNotes.filter(n => matchingDimIds.includes(n.dimensionId)); } 
+        else targets = globalNotes.filter(n => n.dimensionId === cond);
+
+        let total = targets.length;
+        document.getElementById('admin-total').innerText = total + " 명";
+
+        if(total === 0) {
+            document.getElementById('admin-avg-age').innerText = "0세"; document.getElementById('admin-top-tree').innerText = "-"; document.getElementById('admin-top-philo').innerText = "-";
+            document.getElementById('tree-stats-container').innerHTML = ""; document.getElementById('philo-pledges-container').innerHTML = "<p style='font-size:13px; color:#95a5a6;'>작성된 다짐 데이터가 없습니다.</p>";
+            document.getElementById('admin-raw-data-container').innerHTML = "<p style='text-align:center; color:#999; margin:10px 0;'>수집된 데이터가 없습니다.</p>";
+            return;
+        }
+
+        let totalAge = 0, validAgeCount = 0;
+        let treeCounts = {}, philoCounts = {}, pledgesByPhilo = {};
+        
+        targets.forEach(n => {
+            let a = n.age || 0;
+            if (a > 0) { totalAge += a; validAgeCount++; }
+            treeCounts[n.tree] = (treeCounts[n.tree] || 0) + 1;
+            philoCounts[n.philosopher] = (philoCounts[n.philosopher] || 0) + 1;
+            
+            if (!pledgesByPhilo[n.philosopher]) pledgesByPhilo[n.philosopher] = [];
+            let pText = `<span style="color:#e67e22; font-weight:bold;">1.</span> ${n.p1}`;
+            if (n.p2) pText += `<br><span style="color:#e67e22; font-weight:bold;">2.</span> ${n.p2}`;
+            if (n.p3) pText += `<br><span style="color:#e67e22; font-weight:bold;">3.</span> ${n.p3}`;
+            pledgesByPhilo[n.philosopher].push({ nick: n.nickname, text: pText });
+        });
+
+        document.getElementById('admin-avg-age').innerText = (validAgeCount > 0 ? Math.round(totalAge / validAgeCount) : 0) + "세";
+        let topTree = Object.entries(treeCounts).sort((a,b) => b[1]-a[1])[0]; document.getElementById('admin-top-tree').innerText = topTree ? topTree[0].replace('의 나무', '') : "-";
+        let topPhilo = Object.entries(philoCounts).sort((a,b) => b[1]-a[1])[0]; document.getElementById('admin-top-philo').innerText = topPhilo ? topPhilo[0] : "-";
+
+        let treeHtml = "";
+        Object.entries(treeCounts).forEach(([g, c]) => {
+            let pct = Math.round((c / total) * 100) || 0;
+            treeHtml += `<div class="bar-wrap"><div class="bar-label">${g.replace('의 나무','')}</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;"></div></div><div class="bar-pct">${c}명 (${pct}%)</div></div>`;
+        });
+        document.getElementById('tree-stats-container').innerHTML = treeHtml;
+
+        let pledgesHtml = "";
+        Object.keys(pledgesByPhilo).sort().forEach(philo => {
+            pledgesHtml += `<h5 style="color:#27ae60; border-bottom:1.5px solid #cee7d5; padding-bottom:5px; margin: 15px 0 10px 0;">[${philo}]</h5><ul style="font-size:13px; padding-left:15px; color:#1e3525; margin:0 0 20px 0;">`;
+            pledgesByPhilo[philo].forEach(p => { pledgesHtml += `<li style="margin-bottom:12px; line-height:1.5;"><strong>${p.nick}</strong><br>${p.text}</li>`; });
+            pledgesHtml += `</ul>`;
+        });
+        document.getElementById('philo-pledges-container').innerHTML = pledgesHtml || "<p style='font-size:13px; color:#95a5a6;'>작성된 다짐 데이터가 없습니다.</p>";
+
+        let rawHtml = `<table style="width:100%; border-collapse: collapse; text-align: left; white-space:nowrap;"><tr style="border-bottom: 2px solid #cee7d5; color: #355e42; position: sticky; top: 0; background: #fff;"><th style="padding: 8px 4px;">별명</th><th style="padding: 8px 4px;">나이</th><th style="padding: 8px 4px;">결과(철학자)</th><th style="padding: 8px 4px;">본명</th><th style="padding: 8px 4px;">연락처</th></tr>`;
+        targets.forEach(n => {
+            rawHtml += `<tr style="border-bottom: 1px solid #f0f7f2;"><td style="padding: 8px 4px; font-weight: 700;">${n.nickname}</td><td style="padding: 8px 4px; color: #e67e22;">${n.age}세</td><td style="padding: 8px 4px;">${n.philosopher}</td><td style="padding: 8px 4px;">${n.realname}</td><td style="padding: 8px 4px;">${n.phone}</td></tr>`;
+        });
+        rawHtml += `</table>`;
+        document.getElementById('admin-raw-data-container').innerHTML = rawHtml;
+    }
+
+    function exportDataToCSV() {
+        let cond = document.getElementById('admin-stat-filter').value;
+        let targets = [];
+        if (cond === "전체") targets = globalNotes;
+        else if (cond.startsWith("cat_")) { let cat = cond.split("_")[1]; let matchingDimIds = globalDimensions.filter(d => d.category === cat).map(d => d.dimId); targets = globalNotes.filter(n => matchingDimIds.includes(n.dimensionId)); } 
+        else targets = globalNotes.filter(n => n.dimensionId === cond);
+
+        if (targets.length === 0) return alert("다운로드할 데이터가 없습니다.");
+        let csv = "data:text/csv;charset=utf-8,\uFEFF서버 이름,별명,연령,철학자,숲 테마,다짐1,다짐2,다짐3,본명,소속,학번/사번,연락처\n";
+        targets.forEach(n => { csv += `"${n.dimensionName}","${n.nickname}",${n.age},"${n.philosopher}","${n.tree}","${n.p1}","${n.p2}","${n.p3}","${n.realname}","${n.belong}","${n.studentId}","${n.phone}"\n`; });
+        const link = document.createElement("a"); link.setAttribute("href", encodeURI(csv)); link.setAttribute("download", `Logos_Nexus_Report.csv`);
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+    
+    function initApp() { hideAllScreens(); document.getElementById('screen-dimension-select').classList.remove('hidden'); switchCategory('all'); }
+    initApp();
+</script>
+</body>
+</html>
